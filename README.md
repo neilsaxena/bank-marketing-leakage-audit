@@ -3,7 +3,7 @@
 **Datasets:** UCI Bank Marketing — `bank-additional-full.csv` (41,188 raw rows, 41,176 clean after removing 12 exact duplicates; 2008 to 2010) as primary + `bank-full.csv` (45,211 rows) as a companion account-balance check.  
 **Scope note:** This is Portuguese bank term-deposit telemarketing data, not Indian digital-payment adoption. It is framed strictly as a financial-product outreach, bias-audit, and experiment-sizing study.
 
-**Deliverables:** [Research Brief (PDF)](report/Bank_Marketing_Brief.pdf) · [Markdown Brief](report/Bank_Marketing_Brief.md) · [Interactive Dashboard (Live)](https://neilsaxena.github.io/bank-marketing-leakage-audit/dashboard/index.html)
+**Deliverables:** [Research Brief (PDF)](report/Bank_Marketing_Brief.pdf) · [Interactive Dashboard (Live)](https://neilsaxena.github.io/bank-marketing-leakage-audit/dashboard/index.html)
 
 ---
 
