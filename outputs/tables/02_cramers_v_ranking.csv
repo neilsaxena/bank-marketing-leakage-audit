@@ -1,0 +1,14 @@
+feature,label,cramers_v_all,p_value_all,cramers_v_2008_only,p_value_2008,shift_ratio
+pdays_bucket,Days since prev. contact,0.3256,0.0,0.0038,0.524639,
+poutcome,Previous outcome,0.3205,0.0,0.0122,0.128072,26.3
+month,Month,0.2745,0.0,0.1432,0.0,1.92
+age_group,Age group,0.1741,0.0,0.0205,0.020027,8.48
+job,Job,0.1528,0.0,0.0222,0.251232,6.87
+contact,Contact channel,0.1447,0.0,0.0417,0.0,3.47
+default,Credit default,0.0994,0.0,0.0156,0.033875,6.35
+campaign_bucket,Calls this campaign,0.0704,0.0,0.0161,0.209136,4.38
+education,Education,0.0684,0.0,0.0212,0.087966,3.23
+marital,Marital status,0.0546,0.0,0.0166,0.054992,3.3
+day_of_week,Day of week,0.0252,3.1e-05,0.0184,0.05232,1.37
+housing,Housing loan,0.0118,0.056638,0.0117,0.151273,1.01
+loan,Personal loan,0.0052,0.577153,0.0115,0.159244,0.45

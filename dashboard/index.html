@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Marketing Analytics · Leakage Audit, Regime Shift &amp; Outreach Optimizer</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --surface: #fff; --subtle: #f8fafc;
+    --border: #e2e8f0; --border-s: #cbd5e1;
+    --text: #0f172a; --text2: #334155; --muted: #64748b;
+    --navy: #1b365d; --navy-l: #eff4fb;
+    --teal: #0f766e; --teal-l: #f0fdfa;
+    --coral: #c2410c; --coral-l: #fff7ed;
+    --amber: #d97706; --slate: #94a3b8;
+    --shadow: 0 1px 3px rgba(15,23,42,0.04);
+    --radius: 14px; --rsm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+  .topbar { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+  .topbar-inner { max-width: 1380px; margin: 0 auto; padding: 15px 24px 0; }
+  .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; padding-bottom: 12px; }
+  .header-row h1 { font-size: 1.28rem; font-weight: 750; color: var(--navy); letter-spacing: -0.02em; }
+  .header-row p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: var(--navy-l); color: var(--navy); border: 1px solid #d4e0f0; }
+  .badge.teal { background: var(--teal-l); color: var(--teal); border-color: #99f6e4; }
+  .badge.amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+
+  .tab-bar { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .tab-btn { border: none; background: transparent; padding: 10px 15px 12px; font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; white-space: nowrap; }
+  .tab-btn:hover { color: var(--navy); }
+  .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); }
+
+  .wrap { max-width: 1380px; margin: 0 auto; padding: 18px 24px 52px; }
+  .tab-panel { display: none; animation: fadeIn 0.16s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+
+  .filter-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 14px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .filter-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .filter-lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-right: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #ffffff; color: var(--text2); border: 1px solid var(--border-s); cursor: pointer; transition: all 0.12s ease; }
+  .chip:hover { border-color: var(--navy); color: var(--navy); }
+  .chip.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+  .chip.active::before { content: "\2713"; font-size: 0.75rem; font-weight: 800; }
+  .chip-reset { padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--border); background: var(--subtle); color: var(--slate); cursor: default; }
+  .chip-reset.enabled { background: var(--coral-l); color: var(--coral); border-color: #fdba74; cursor: pointer; }
+  .active-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.79rem; color: var(--text2); background: var(--subtle); border: 1px solid var(--border); border-radius: var(--rsm); padding: 8px 13px; margin-bottom: 14px; }
+  .summary-tag { display: inline-flex; align-items: center; gap: 5px; background: var(--navy-l); color: var(--navy); border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 9px; font-size: 0.74rem; font-weight: 600; }
+  .summary-tag button { border: none; background: transparent; color: var(--navy); font-weight: 800; cursor: pointer; font-size: 0.85rem; line-height: 1; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 15px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--navy); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+  .kpi.teal { border-left-color: var(--teal); }
+  .kpi.coral { border-left-color: var(--coral); }
+  .kpi.amber { border-left-color: var(--amber); }
+  .kpi .k { font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi .v { font-size: 1.56rem; font-weight: 800; color: var(--text); margin: 3px 0 2px; letter-spacing: -0.02em; }
+  .kpi .s { font-size: 0.76rem; color: var(--muted); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 15px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 17px 19px; box-shadow: var(--shadow); margin-bottom: 15px; }
+  .grid-2 .card { margin-bottom: 0; }
+  .card h2 { font-size: 0.98rem; font-weight: 750; color: var(--navy); margin-bottom: 3px; }
+  .card .sub { font-size: 0.79rem; color: var(--muted); margin-bottom: 12px; }
+  .note-box { background: var(--subtle); border: 1px solid var(--border); border-left: 3.5px solid var(--amber); border-radius: 9px; padding: 9px 12px; font-size: 0.78rem; color: var(--text2); margin-top: 10px; }
+  .note-box.teal { border-left-color: var(--teal); background: var(--teal-l); border-color: #99f6e4; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
+  th { text-align: left; font-weight: 700; color: var(--navy); background: var(--subtle); padding: 8px 9px; border-bottom: 1.5px solid var(--border-s); white-space: nowrap; }
+  td { padding: 7px 9px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.hl td { background: #eff6ff; font-weight: 600; color: var(--navy); }
+
+  .svg-box { width: 100%; overflow-x: auto; }
+  .svg-box svg { display: block; width: 100%; height: auto; }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.74rem; color: var(--text2); margin-top: 7px; }
+  .ldot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+  .sim-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: start; }
+  .slider-row { margin-bottom: 12px; }
+  .slider-row label { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 650; color: var(--text2); margin-bottom: 4px; }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--navy); }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+  .form-field label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
+  .form-field select { width: 100%; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border-s); font-size: 0.8rem; background: #fff; color: var(--text); }
+
+  .sim-out { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sim-stat { background: var(--subtle); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+  .sim-stat .sk { font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+  .sim-stat .sv { font-size: 1.32rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .sim-stat.pos .sv { color: var(--teal); }
+  .sim-stat.neg .sv { color: var(--coral); }
+  .big-prob { background: var(--navy-l); border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 16px; text-align: center; }
+  .big-prob .pv { font-size: 2.3rem; font-weight: 850; color: var(--navy); line-height: 1.1; }
+  .big-prob .pl { font-size: 0.78rem; color: var(--text2); margin-top: 4px; }
+
+  #tooltip { position: fixed; pointer-events: none; background: #0f172a; color: #f8fafc; font-size: 0.74rem; padding: 7px 10px; border-radius: 8px; box-shadow: 0 8px 24px rgba(15,23,42,0.22); z-index: 99; display: none; max-width: 270px; line-height: 1.35; }
+  .footer-note { font-size: 0.74rem; color: var(--muted); text-align: center; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 18px; }
+  @media (max-width: 960px) {
+    .kpi-grid, .form-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .sim-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="tooltip"></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="header-row">
+      <div>
+        <h1>Bank Marketing Analytics: Leakage Audit, Regime Shift &amp; Outreach Optimizer</h1>
+        <p>UCI Bank Marketing (Portugal, May 2008 to Nov 2010, n = 41,176 + 45,211 companion balance file)</p>
+      </div>
+      <div class="badges">
+        <span class="badge">26-Month Reconstructed Timeline</span>
+        <span class="badge teal">Duration Leakage Exposed</span>
+        <span class="badge amber">Portugal Term Deposits (Not India UPI)</span>
+      </div>
+    </div>
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab1">1. Timeline &amp; Regime Shift</button>
+      <button class="tab-btn" data-tab="tab2">2. Demographics, Channel &amp; Balance</button>
+      <button class="tab-btn" data-tab="tab3">3. Models, Leakage &amp; Estimator</button>
+      <button class="tab-btn" data-tab="tab4">4. Call Budget &amp; A/B Power Lab</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1 -->
+  <section id="tab1" class="tab-panel active">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-lbl">Year regime</span>
+        <button class="chip active" data-yr="All">All years (2008-2010)</button>
+        <button class="chip" data-yr="2008">2008 Cold Mass</button>
+        <button class="chip" data-yr="2009">2009 Rate-Cut Transition</button>
+        <button class="chip" data-yr="2010">2010 Warm Targeted</button>
+      </div>
+      <button class="chip-reset" id="t1Reset">Reset</button>
+    </div>
+    <div class="active-summary" id="t1Summary"></div>
+
+    <div class="kpi-grid" id="t1Kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Monthly Call Volume &amp; Subscription Rate (%)</h2>
+        <div class="sub">Hover any month bar to see Euribor rate, calls, conversion %, and warm-lead share.</div>
+        <div class="svg-box" id="svgTimeline"></div>
+        <div class="legend-row">
+          <span><span class="ldot" style="background:#1b365d"></span>2008</span>
+          <span><span class="ldot" style="background:#0f766e"></span>2009</span>
+          <span><span class="ldot" style="background:#d97706"></span>2010</span>
+          <span><span class="ldot" style="background:#c2410c"></span>Conversion % line</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Macro Interest Rate (Euribor 3m) vs Warm Callbacks</h2>
+        <div class="sub">Conversion soared as Euribor plunged from ~4.9% (2008) to ~0.7% (2010) and callbacks rose.</div>
+        <div class="svg-box" id="svgMacro"></div>
+        <div class="legend-row">
+          <span><span class="ldot" style="background:#1b365d"></span>Euribor 3m %</span>
+          <span><span class="ldot" style="background:#0f766e"></span>Prior Success Share %</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Yearly Campaign Regime Summary</h2>
+        <div class="sub">12 exact duplicates removed from 41,188 raw rows (41,176 clean).</div>
+        <div class="tbl-wrap"><table id="tblYears"></table></div>
+      </div>
+      <div class="card">
+        <h2>Audit of "Unknown" Categories (Kept Explicitly)</h2>
+        <div class="sub">Default = unknown (20.9%) converts at 5.2% vs 12.9% for known. Dropping it would bias results.</div>
+        <div class="tbl-wrap"><table id="tblUnknown"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab2" class="tab-panel">
+    <div class="filter-bar">
+      <div class="filter-group" id="dimChips">
+        <span class="filter-lbl">Customer dimension</span>
+        <button class="chip active" data-dim="Job">Job</button>
+        <button class="chip" data-dim="Age group">Age group</button>
+        <button class="chip" data-dim="Education">Education</button>
+        <button class="chip" data-dim="Previous outcome">Previous outcome</button>
+        <button class="chip" data-dim="Credit default">Credit default</button>
+        <button class="chip" data-dim="Housing loan">Housing loan</button>
+        <button class="chip" data-dim="Personal loan">Personal loan</button>
+      </div>
+      <button class="chip-reset" id="t2Reset">Reset</button>
+    </div>
+    <div class="active-summary" id="t2Summary"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 id="subTitle">Subscription Rate by Job (95% Wilson CI)</h2>
+        <div class="sub">Dashed vertical line marks overall 11.27% conversion rate. Hover bars for sample size.</div>
+        <div class="svg-box" id="svgSubgroup"></div>
+      </div>
+      <div class="card">
+        <h2>Channel Confounding: Cellular vs Telephone (AME in pp)</h2>
+        <div class="sub">Naive gap (+11.2 pp) shrinks by more than half (+5.2 pp) once 26 month-blocks are controlled.</div>
+        <div class="svg-box" id="svgChannel"></div>
+        <div class="note-box teal"><strong>In 2008 cold calling (50/50 split):</strong> Cellular converted at 5.73% vs telephone 3.93% (+1.82 pp gap).</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Call Fatigue: Conversion by Number of Contacts</h2>
+        <div class="sub">Adjusted effect stays flat across 1 to 3 calls, then drops -2.2 pp (6-9) and -4.4 pp (10+).</div>
+        <div class="svg-box" id="svgFatigue"></div>
+        <div class="note-box">Note on endogeneity: hesitant or unreachable leads receive more retries, so fatigue reflects both annoyance and selection.</div>
+      </div>
+      <div class="card">
+        <h2>Companion Check: Account Balance (bank-full.csv, n = 45,211)</h2>
+        <div class="sub">Separate file with yearly average balance. Housing loan drag: -4.7 pp; personal loan drag: -3.2 pp.</div>
+        <div class="svg-box" id="svgBalance"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="tab3" class="tab-panel">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-lbl">Feature set (5-fold CV)</span>
+        <button class="chip active" data-fs="S1_precall_with_macro">S1: Pre-call + Macro (Honest)</button>
+        <button class="chip" data-fs="S2_precall_no_macro">S2: Pre-call, NO Macro</button>
+        <button class="chip" data-fs="S0_leaked_duration">S0: WITH duration (LEAKED)</button>
+      </div>
+      <button class="chip-reset" id="t3Reset">Reset</button>
+    </div>
+    <div class="active-summary" id="t3Summary"></div>
+
+    <div class="kpi-grid" id="t3Kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>5-Fold CV Model Comparison</h2>
+        <div class="sub">Four tabular models (no deep learning, no LLMs, no SVM). Best F1 uses tuned probability threshold.</div>
+        <div class="tbl-wrap"><table id="tblBake"></table></div>
+        <div class="note-box" id="leakNote"></div>
+      </div>
+      <div class="card">
+        <h2>Out-of-Time Temporal Shift (2008-09 to 2010)</h2>
+        <div class="sub">Macro-free S2 beats macro-heavy S1 in 2010 because S1 memorized crisis interest rates.</div>
+        <div class="tbl-wrap"><table id="tblTemp"></table></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>S1 ROC &amp; Precision-Recall Curves</h2>
+        <div class="sub">PR-AUC matters most on an imbalanced 11.3% outcome. Random baseline is dashed.</div>
+        <div class="svg-box" id="svgPrCurve"></div>
+      </div>
+      <div class="card">
+        <h2>Interactive Lead Conversion Estimator (Cross-Regime Logit)</h2>
+        <div class="sub">Adjust customer and outreach settings to see the predicted probability of saying "yes."</div>
+        <div class="form-grid">
+          <div class="form-field"><label>Campaign Year Regime</label>
+            <select id="inYear"><option value="2008">2008 (High-rate cold)</option><option value="2009" selected>2009 (Transition)</option><option value="2010">2010 (Low-rate warm)</option></select>
+          </div>
+          <div class="form-field"><label>Contact Channel</label>
+            <select id="inContact"><option value="1" selected>Cellular (mobile)</option><option value="0">Telephone (landline)</option></select>
+          </div>
+          <div class="form-field"><label>Previous Outcome</label>
+            <select id="inPout"><option value="nonexistent" selected>Nonexistent (first time)</option><option value="failure">Failure (declined before)</option><option value="success">Success (past subscriber)</option></select>
+          </div>
+          <div class="form-field"><label>Age Group</label>
+            <select id="inAge"><option value="17-29">17-29</option><option value="30-39" selected>30-39</option><option value="40-49">40-49</option><option value="50-59">50-59</option><option value="60+">60+</option></select>
+          </div>
+          <div class="form-field"><label>Education</label>
+            <select id="inEdu"><option value="basic.4y">Basic 4y</option><option value="basic.9y">Basic 9y</option><option value="high.school">High school</option><option value="professional.course">Professional course</option><option value="university.degree" selected>University degree</option><option value="unknown">Unknown</option></select>
+          </div>
+          <div class="form-field"><label>Credit Default Field</label>
+            <select id="inDef"><option value="0" selected>No</option><option value="1">Unknown</option></select>
+          </div>
+          <div class="form-field"><label>Housing Loan</label>
+            <select id="inHouse"><option value="0" selected>No</option><option value="1">Yes</option></select>
+          </div>
+          <div class="form-field"><label>Calls This Campaign</label>
+            <select id="inCamp"><option value="1" selected>1 call</option><option value="2">2 calls</option><option value="3">3 calls</option><option value="5">5 calls</option><option value="10">10 calls</option></select>
+          </div>
+        </div>
+        <div class="big-prob">
+          <div class="pv" id="estProb">--%</div>
+          <div class="pl" id="estLabel">Predicted subscription probability (illustrative pre-call logit)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="tab4" class="tab-panel">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-lbl">Scoring model</span>
+        <button class="chip active" data-pm="S1">S1: Pre-call + Macro</button>
+        <button class="chip" data-pm="S2">S2: No-Macro Customer Only</button>
+      </div>
+      <button class="chip-reset" id="t4Reset">Reset</button>
+    </div>
+    <div class="active-summary" id="t4Summary"></div>
+
+    <div class="card">
+      <h2>Interactive Call-Budget &amp; Profit Optimizer</h2>
+      <div class="sub">Adjust cost per call, net value per deposit, and dialing share. Revenue figures are illustrative because bank margin/COGS is not in the dataset.</div>
+      <div class="sim-grid">
+        <div>
+          <div class="slider-row">
+            <label><span>Cost per outbound call (EUR)</span><strong id="lblCpc">EUR 4.00</strong></label>
+            <input type="range" id="slCpc" min="1" max="10" step="0.5" value="4">
+          </div>
+          <div class="slider-row">
+            <label><span>Net value per term deposit (EUR)</span><strong id="lblVpd">EUR 60</strong></label>
+            <input type="range" id="slVpd" min="30" max="150" step="5" value="60">
+          </div>
+          <div class="slider-row">
+            <label><span>% of lead list called (top-down ranked)</span><strong id="lblPct">30%</strong></label>
+            <input type="range" id="slPct" min="5" max="100" step="5" value="30">
+          </div>
+          <div class="sim-out" id="profitOut"></div>
+        </div>
+        <div>
+          <div class="svg-box" id="svgProfitLive"></div>
+          <div class="note-box teal" id="profitTip"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Outreach A/B Experiment Power Calculator (80% Power, alpha = 0.05)</h2>
+      <div class="sub">Plan sample size before testing a warm SMS prime, revised script, or call-cap rule.</div>
+      <div class="sim-grid">
+        <div>
+          <div class="slider-row">
+            <label><span>Baseline conversion rate (%)</span><strong id="lblP0">11.3%</strong></label>
+            <input type="range" id="slP0" min="3" max="40" step="0.5" value="11.3">
+          </div>
+          <div class="slider-row">
+            <label><span>Minimum lift to detect (pp)</span><strong id="lblMde">+2.0 pp</strong></label>
+            <input type="range" id="slMde" min="0.5" max="8" step="0.5" value="2">
+          </div>
+          <div class="sim-out" id="abOut"></div>
+        </div>
+        <div>
+          <div class="tbl-wrap"><table id="tblAbScen"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    Data source: Moro, Cortez &amp; Rita (2014), UCI Bank Marketing (CC BY 4.0). Portuguese bank telemarketing (2008-2010), not Indian digital-payment data. All currency profit examples are illustrative.
+  </div>
+</main>
+
+<script>
+const DATA = {"etl":{"primary_file":"bank-additional-full.csv","primary_raw_rows":41188,"primary_exact_dups_removed":12,"primary_clean_rows":41176,"primary_yes_count":4639,"primary_no_count":36537,"primary_conv_pct":11.27,"n_month_blocks":26,"date_span":"2008-05 to 2010-11","zero_duration_rows":4,"never_prev_contacted_pct":96.32,"default_unknown_count":8596,"default_unknown_pct":20.88,"companion_file":"bank-full.csv","companion_rows":45211,"companion_dups":0,"companion_yes_count":5289,"companion_conv_pct":11.7,"companion_unknown_contact_count":13020},"tl":[{"block_id":1,"year_month":"2008-05","year":2008,"month":"may","macro_regime":"2008: High-rate mass cold","n_calls":7762,"n_yes":240,"conv_pct":3.09,"euribor3m_mean":4.858,"nr_employed_mean":5191.0,"emp_var_rate_mean":1.1,"cons_conf_mean":-36.4,"cellular_pct":0.0,"prev_contacted_pct":0.0,"poutcome_succ_pct":0.0,"median_campaign":2.0,"median_duration_s":195.0},{"block_id":2,"year_month":"2008-06","year":2008,"month":"jun","macro_regime":"2008: High-rate mass cold","n_calls":4374,"n_yes":188,"conv_pct":4.3,"euribor3m_mean":4.932,"nr_employed_mean":5228.1,"emp_var_rate_mean":1.4,"cons_conf_mean":-41.8,"cellular_pct":0.0,"prev_contacted_pct":0.0,"poutcome_succ_pct":0.0,"median_campaign":2.0,"median_duration_s":159.5},{"block_id":3,"year_month":"2008-07","year":2008,"month":"jul","macro_regime":"2008: High-rate mass cold","n_calls":6681,"n_yes":407,"conv_pct":6.09,"euribor3m_mean":4.962,"nr_employed_mean":5228.1,"emp_var_rate_mean":1.4,"cons_conf_mean":-42.7,"cellular_pct":85.2,"prev_contacted_pct":0.0,"poutcome_succ_pct":0.0,"median_campaign":2.0,"median_duration_s":178.0},{"block_id":4,"year_month":"2008-08","year":2008,"month":"aug","macro_regime":"2008: High-rate mass cold","n_calls":5173,"n_yes":271,"conv_pct":5.24,"euribor3m_mean":4.965,"nr_employed_mean":5228.1,"emp_var_rate_mean":1.4,"cons_conf_mean":-36.1,"cellular_pct":97.2,"prev_contacted_pct":0.0,"poutcome_succ_pct":0.0,"median_campaign":2.0,"median_duration_s":148.0},{"block_id":5,"year_month":"2008-10","year":2008,"month":"oct","macro_regime":"2008: High-rate mass cold","n_calls":67,"n_yes":42,"conv_pct":62.69,"euribor3m_mean":4.924,"nr_employed_mean":5195.8,"emp_var_rate_mean":-0.1,"cons_conf_mean":-40.4,"cellular_pct":1.5,"prev_contacted_pct":0.0,"poutcome_succ_pct":0.0,"median_campaign":1.0,"median_duration_s":157.0},{"block_id":6,"year_month":"2008-11","year":2008,"month":"nov","macro_regime":"2008: High-rate mass cold","n_calls":3615,"n_yes":190,"conv_pct":5.26,"euribor3m_mean":4.115,"nr_employed_mean":5195.8,"emp_var_rate_mean":-0.1,"cons_conf_mean":-42.0,"cellular_pct":89.8,"prev_contacted_pct":1.0,"poutcome_succ_pct":1.0,"median_campaign":1.0,"median_duration_s":155.0},{"block_id":7,"year_month":"2008-12","year":2008,"month":"dec","macro_regime":"2008: High-rate mass cold","n_calls":10,"n_yes":1,"conv_pct":10.0,"euribor3m_mean":3.493,"nr_employed_mean":5176.3,"emp_var_rate_mean":-0.2,"cons_conf_mean":-45.9,"cellular_pct":20.0,"prev_contacted_pct":0.0,"poutcome_succ_pct":0.0,"median_campaign":1.0,"median_duration_s":127.5},{"block_id":8,"year_month":"2009-03","year":2009,"month":"mar","macro_regime":"2009: Rate-cut transition","n_calls":282,"n_yes":126,"conv_pct":44.68,"euribor3m_mean":1.646,"nr_employed_mean":5099.1,"emp_var_rate_mean":-1.8,"cons_conf_mean":-50.0,"cellular_pct":92.9,"prev_contacted_pct":1.4,"poutcome_succ_pct":1.1,"median_campaign":2.0,"median_duration_s":160.0},{"block_id":9,"year_month":"2009-04","year":2009,"month":"apr","macro_regime":"2009: Rate-cut transition","n_calls":2457,"n_yes":442,"conv_pct":17.99,"euribor3m_mean":1.412,"nr_employed_mean":5099.1,"emp_var_rate_mean":-1.8,"cons_conf_mean":-47.1,"cellular_pct":93.3,"prev_contacted_pct":2.7,"poutcome_succ_pct":2.6,"median_campaign":1.0,"median_duration_s":216.0},{"block_id":10,"year_month":"2009-05","year":2009,"month":"may","macro_regime":"2009: Rate-cut transition","n_calls":5793,"n_yes":524,"conv_pct":9.05,"euribor3m_mean":1.294,"nr_employed_mean":5099.1,"emp_var_rate_mean":-1.8,"cons_conf_mean":-46.2,"cellular_pct":92.3,"prev_contacted_pct":2.8,"poutcome_succ_pct":2.7,"median_campaign":2.0,"median_duration_s":183.0},{"block_id":11,"year_month":"2009-06","year":2009,"month":"jun","macro_regime":"2009: Rate-cut transition","n_calls":715,"n_yes":264,"conv_pct":36.92,"euribor3m_mean":1.258,"nr_employed_mean":5076.2,"emp_var_rate_mean":-2.9,"cons_conf_mean":-40.8,"cellular_pct":91.5,"prev_contacted_pct":10.1,"poutcome_succ_pct":9.7,"median_campaign":1.0,"median_duration_s":187.0},{"block_id":12,"year_month":"2009-07","year":2009,"month":"jul","macro_regime":"2009: Rate-cut transition","n_calls":177,"n_yes":65,"conv_pct":36.72,"euribor3m_mean":1.025,"nr_employed_mean":5076.2,"emp_var_rate_mean":-2.9,"cons_conf_mean":-33.6,"cellular_pct":85.9,"prev_contacted_pct":7.3,"poutcome_succ_pct":6.2,"median_campaign":2.0,"median_duration_s":229.0},{"block_id":13,"year_month":"2009-08","year":2009,"month":"aug","macro_regime":"2009: Rate-cut transition","n_calls":770,"n_yes":264,"conv_pct":34.29,"euribor3m_mean":0.866,"nr_employed_mean":5076.2,"emp_var_rate_mean":-2.9,"cons_conf_mean":-31.4,"cellular_pct":91.2,"prev_contacted_pct":19.1,"poutcome_succ_pct":17.3,"median_campaign":1.0,"median_duration_s":187.0},{"block_id":14,"year_month":"2009-09","year":2009,"month":"sep","macro_regime":"2009: Rate-cut transition","n_calls":267,"n_yes":106,"conv_pct":39.7,"euribor3m_mean":0.783,"nr_employed_mean":5017.5,"emp_var_rate_mean":-3.4,"cons_conf_mean":-29.8,"cellular_pct":89.1,"prev_contacted_pct":21.0,"poutcome_succ_pct":19.9,"median_campaign":1.0,"median_duration_s":192.0},{"block_id":15,"year_month":"2009-10","year":2009,"month":"oct","macro_regime":"2009: Rate-cut transition","n_calls":446,"n_yes":180,"conv_pct":40.36,"euribor3m_mean":0.735,"nr_employed_mean":5017.5,"emp_var_rate_mean":-3.4,"cons_conf_mean":-26.9,"cellular_pct":87.4,"prev_contacted_pct":16.8,"poutcome_succ_pct":15.0,"median_campaign":1.0,"median_duration_s":189.0},{"block_id":16,"year_month":"2009-11","year":2009,"month":"nov","macro_regime":"2009: Rate-cut transition","n_calls":357,"n_yes":168,"conv_pct":47.06,"euribor3m_mean":0.716,"nr_employed_mean":5017.5,"emp_var_rate_mean":-3.4,"cons_conf_mean":-30.1,"cellular_pct":87.1,"prev_contacted_pct":31.1,"poutcome_succ_pct":25.5,"median_campaign":1.0,"median_duration_s":185.0},{"block_id":17,"year_month":"2009-12","year":2009,"month":"dec","macro_regime":"2009: Rate-cut transition","n_calls":172,"n_yes":88,"conv_pct":51.16,"euribor3m_mean":0.713,"nr_employed_mean":5023.5,"emp_var_rate_mean":-3.0,"cons_conf_mean":-33.0,"cellular_pct":85.5,"prev_contacted_pct":26.7,"poutcome_succ_pct":26.2,"median_campaign":2.0,"median_duration_s":292.0},{"block_id":18,"year_month":"2010-03","year":2010,"month":"mar","macro_regime":"2010: Low-rate warm targeted","n_calls":264,"n_yes":150,"conv_pct":56.82,"euribor3m_mean":0.646,"nr_employed_mean":5008.7,"emp_var_rate_mean":-1.8,"cons_conf_mean":-34.8,"cellular_pct":84.8,"prev_contacted_pct":32.6,"poutcome_succ_pct":29.5,"median_campaign":1.0,"median_duration_s":231.0},{"block_id":19,"year_month":"2010-04","year":2010,"month":"apr","macro_regime":"2010: Low-rate warm targeted","n_calls":174,"n_yes":97,"conv_pct":55.75,"euribor3m_mean":0.646,"nr_employed_mean":5008.7,"emp_var_rate_mean":-1.8,"cons_conf_mean":-34.6,"cellular_pct":86.8,"prev_contacted_pct":27.6,"poutcome_succ_pct":27.0,"median_campaign":2.0,"median_duration_s":233.0},{"block_id":20,"year_month":"2010-05","year":2010,"month":"may","macro_regime":"2010: Low-rate warm targeted","n_calls":212,"n_yes":122,"conv_pct":57.55,"euribor3m_mean":0.686,"nr_employed_mean":5008.7,"emp_var_rate_mean":-1.8,"cons_conf_mean":-40.0,"cellular_pct":80.7,"prev_contacted_pct":39.6,"poutcome_succ_pct":35.8,"median_campaign":1.0,"median_duration_s":267.5},{"block_id":21,"year_month":"2010-06","year":2010,"month":"jun","macro_regime":"2010: Low-rate warm targeted","n_calls":229,"n_yes":107,"conv_pct":46.72,"euribor3m_mean":0.733,"nr_employed_mean":4991.6,"emp_var_rate_mean":-1.7,"cons_conf_mean":-39.8,"cellular_pct":72.5,"prev_contacted_pct":35.8,"poutcome_succ_pct":32.8,"median_campaign":1.0,"median_duration_s":249.0},{"block_id":22,"year_month":"2010-07","year":2010,"month":"jul","macro_regime":"2010: Low-rate warm targeted","n_calls":311,"n_yes":176,"conv_pct":56.59,"euribor3m_mean":0.85,"nr_employed_mean":4991.6,"emp_var_rate_mean":-1.7,"cons_conf_mean":-40.3,"cellular_pct":79.4,"prev_contacted_pct":33.8,"poutcome_succ_pct":31.2,"median_campaign":2.0,"median_duration_s":257.0},{"block_id":23,"year_month":"2010-08","year":2010,"month":"aug","macro_regime":"2010: Low-rate warm targeted","n_calls":233,"n_yes":120,"conv_pct":51.5,"euribor3m_mean":0.899,"nr_employed_mean":4991.6,"emp_var_rate_mean":-1.7,"cons_conf_mean":-38.3,"cellular_pct":76.8,"prev_contacted_pct":38.2,"poutcome_succ_pct":30.9,"median_campaign":1.0,"median_duration_s":237.0},{"block_id":24,"year_month":"2010-09","year":2010,"month":"sep","macro_regime":"2010: Low-rate warm targeted","n_calls":303,"n_yes":150,"conv_pct":49.5,"euribor3m_mean":0.88,"nr_employed_mean":4963.6,"emp_var_rate_mean":-1.1,"cons_conf_mean":-37.5,"cellular_pct":80.5,"prev_contacted_pct":34.7,"poutcome_succ_pct":31.4,"median_campaign":1.0,"median_duration_s":240.0},{"block_id":25,"year_month":"2010-10","year":2010,"month":"oct","macro_regime":"2010: Low-rate warm targeted","n_calls":204,"n_yes":93,"conv_pct":45.59,"euribor3m_mean":0.995,"nr_employed_mean":4963.6,"emp_var_rate_mean":-1.1,"cons_conf_mean":-49.5,"cellular_pct":84.3,"prev_contacted_pct":40.2,"poutcome_succ_pct":33.8,"median_campaign":1.0,"median_duration_s":234.5},{"block_id":26,"year_month":"2010-11","year":2010,"month":"nov","macro_regime":"2010: Low-rate warm targeted","n_calls":128,"n_yes":58,"conv_pct":45.31,"euribor3m_mean":1.042,"nr_employed_mean":4963.6,"emp_var_rate_mean":-1.1,"cons_conf_mean":-50.8,"cellular_pct":90.6,"prev_contacted_pct":34.4,"poutcome_succ_pct":30.5,"median_campaign":2.0,"median_duration_s":261.0}],"yr":[{"year":2008,"macro_regime":"2008: High-rate mass cold","n_calls":27682,"n_yes":1339,"conv_pct":4.84,"share_calls_pct":67.2,"share_yes_pct":28.9,"euribor_min":3.05,"euribor_max":5.04,"cellular_pct":50.5,"prev_contacted_pct":0.1,"poutcome_succ_pct":0.1,"avg_campaign":2.8,"median_duration_s":171.0},{"year":2009,"macro_regime":"2009: Rate-cut transition","n_calls":11436,"n_yes":2227,"conv_pct":19.47,"share_calls_pct":27.8,"share_yes_pct":48.0,"euribor_min":0.7,"euribor_max":1.81,"cellular_pct":91.8,"prev_contacted_pct":6.6,"poutcome_succ_pct":6.0,"avg_campaign":2.13,"median_duration_s":191.0},{"year":2010,"macro_regime":"2010: Low-rate warm targeted","n_calls":2058,"n_yes":1073,"conv_pct":52.14,"share_calls_pct":5.0,"share_yes_pct":23.1,"euribor_min":0.63,"euribor_max":1.05,"cellular_pct":81.1,"prev_contacted_pct":35.2,"poutcome_succ_pct":31.5,"avg_campaign":1.91,"median_duration_s":244.0}],"unk":[{"column":"job","unknown_count":330,"unknown_pct":0.8,"conv_if_unknown_pct":11.21,"conv_if_known_pct":11.27},{"column":"marital","unknown_count":80,"unknown_pct":0.19,"conv_if_unknown_pct":15.0,"conv_if_known_pct":11.26},{"column":"education","unknown_count":1730,"unknown_pct":4.2,"conv_if_unknown_pct":14.51,"conv_if_known_pct":11.12},{"column":"default","unknown_count":8596,"unknown_pct":20.88,"conv_if_unknown_pct":5.15,"conv_if_known_pct":12.88},{"column":"housing","unknown_count":990,"unknown_pct":2.4,"conv_if_unknown_pct":10.81,"conv_if_known_pct":11.28},{"column":"loan","unknown_count":990,"unknown_pct":2.4,"conv_if_unknown_pct":10.81,"conv_if_known_pct":11.28},{"column":"contact","unknown_count":0,"unknown_pct":0.0,"conv_if_unknown_pct":"","conv_if_known_pct":11.27},{"column":"poutcome","unknown_count":0,"unknown_pct":0.0,"conv_if_unknown_pct":"","conv_if_known_pct":11.27}],"sub":[{"dimension":"Year","category":"2008","n_calls":27682,"share_calls_pct":67.23,"n_yes":1339,"conv_pct":4.84,"ci95_low":4.59,"ci95_high":5.1},{"dimension":"Year","category":"2009","n_calls":11436,"share_calls_pct":27.77,"n_yes":2227,"conv_pct":19.47,"ci95_low":18.76,"ci95_high":20.21},{"dimension":"Year","category":"2010","n_calls":2058,"share_calls_pct":5.0,"n_yes":1073,"conv_pct":52.14,"ci95_low":49.98,"ci95_high":54.29},{"dimension":"Age group","category":"17-29","n_calls":5667,"share_calls_pct":13.76,"n_yes":922,"conv_pct":16.27,"ci95_low":15.33,"ci95_high":17.25},{"dimension":"Age group","category":"30-39","n_calls":16933,"share_calls_pct":41.12,"n_yes":1715,"conv_pct":10.13,"ci95_low":9.68,"ci95_high":10.59},{"dimension":"Age group","category":"40-49","n_calls":10523,"share_calls_pct":25.56,"n_yes":833,"conv_pct":7.92,"ci95_low":7.42,"ci95_high":8.45},{"dimension":"Age group","category":"50-59","n_calls":6861,"share_calls_pct":16.66,"n_yes":697,"conv_pct":10.16,"ci95_low":9.47,"ci95_high":10.9},{"dimension":"Age group","category":"60+","n_calls":1192,"share_calls_pct":2.89,"n_yes":472,"conv_pct":39.6,"ci95_low":36.86,"ci95_high":42.4},{"dimension":"Job","category":"admin.","n_calls":10419,"share_calls_pct":25.3,"n_yes":1351,"conv_pct":12.97,"ci95_low":12.34,"ci95_high":13.63},{"dimension":"Job","category":"blue-collar","n_calls":9253,"share_calls_pct":22.47,"n_yes":638,"conv_pct":6.9,"ci95_low":6.4,"ci95_high":7.43},{"dimension":"Job","category":"entrepreneur","n_calls":1456,"share_calls_pct":3.54,"n_yes":124,"conv_pct":8.52,"ci95_low":7.19,"ci95_high":10.06},{"dimension":"Job","category":"housemaid","n_calls":1060,"share_calls_pct":2.57,"n_yes":106,"conv_pct":10.0,"ci95_low":8.34,"ci95_high":11.95},{"dimension":"Job","category":"management","n_calls":2924,"share_calls_pct":7.1,"n_yes":328,"conv_pct":11.22,"ci95_low":10.12,"ci95_high":12.41},{"dimension":"Job","category":"retired","n_calls":1718,"share_calls_pct":4.17,"n_yes":434,"conv_pct":25.26,"ci95_low":23.26,"ci95_high":27.37},{"dimension":"Job","category":"self-employed","n_calls":1421,"share_calls_pct":3.45,"n_yes":149,"conv_pct":10.49,"ci95_low":9.0,"ci95_high":12.19},{"dimension":"Job","category":"services","n_calls":3967,"share_calls_pct":9.63,"n_yes":323,"conv_pct":8.14,"ci95_low":7.33,"ci95_high":9.03},{"dimension":"Job","category":"student","n_calls":875,"share_calls_pct":2.13,"n_yes":275,"conv_pct":31.43,"ci95_low":28.44,"ci95_high":34.58},{"dimension":"Job","category":"technician","n_calls":6739,"share_calls_pct":16.37,"n_yes":730,"conv_pct":10.83,"ci95_low":10.11,"ci95_high":11.6},{"dimension":"Job","category":"unemployed","n_calls":1014,"share_calls_pct":2.46,"n_yes":144,"conv_pct":14.2,"ci95_low":12.19,"ci95_high":16.48},{"dimension":"Job","category":"unknown","n_calls":330,"share_calls_pct":0.8,"n_yes":37,"conv_pct":11.21,"ci95_low":8.24,"ci95_high":15.07},{"dimension":"Education","category":"basic.4y","n_calls":4176,"share_calls_pct":10.14,"n_yes":428,"conv_pct":10.25,"ci95_low":9.37,"ci95_high":11.21},{"dimension":"Education","category":"basic.6y","n_calls":2291,"share_calls_pct":5.56,"n_yes":188,"conv_pct":8.21,"ci95_low":7.15,"ci95_high":9.4},{"dimension":"Education","category":"basic.9y","n_calls":6045,"share_calls_pct":14.68,"n_yes":473,"conv_pct":7.82,"ci95_low":7.17,"ci95_high":8.53},{"dimension":"Education","category":"high.school","n_calls":9512,"share_calls_pct":23.1,"n_yes":1031,"conv_pct":10.84,"ci95_low":10.23,"ci95_high":11.48},{"dimension":"Education","category":"illiterate","n_calls":18,"share_calls_pct":0.04,"n_yes":4,"conv_pct":22.22,"ci95_low":9.0,"ci95_high":45.21},{"dimension":"Education","category":"professional.course","n_calls":5240,"share_calls_pct":12.73,"n_yes":595,"conv_pct":11.35,"ci95_low":10.52,"ci95_high":12.24},{"dimension":"Education","category":"university.degree","n_calls":12164,"share_calls_pct":29.54,"n_yes":1669,"conv_pct":13.72,"ci95_low":13.12,"ci95_high":14.34},{"dimension":"Education","category":"unknown","n_calls":1730,"share_calls_pct":4.2,"n_yes":251,"conv_pct":14.51,"ci95_low":12.93,"ci95_high":16.25},{"dimension":"Marital status","category":"divorced","n_calls":4611,"share_calls_pct":11.2,"n_yes":476,"conv_pct":10.32,"ci95_low":9.48,"ci95_high":11.23},{"dimension":"Marital status","category":"married","n_calls":24921,"share_calls_pct":60.52,"n_yes":2531,"conv_pct":10.16,"ci95_low":9.79,"ci95_high":10.54},{"dimension":"Marital status","category":"single","n_calls":11564,"share_calls_pct":28.08,"n_yes":1620,"conv_pct":14.01,"ci95_low":13.39,"ci95_high":14.65},{"dimension":"Marital status","category":"unknown","n_calls":80,"share_calls_pct":0.19,"n_yes":12,"conv_pct":15.0,"ci95_low":8.79,"ci95_high":24.41},{"dimension":"Credit default","category":"no","n_calls":32577,"share_calls_pct":79.12,"n_yes":4196,"conv_pct":12.88,"ci95_low":12.52,"ci95_high":13.25},{"dimension":"Credit default","category":"unknown","n_calls":8596,"share_calls_pct":20.88,"n_yes":443,"conv_pct":5.15,"ci95_low":4.71,"ci95_high":5.64},{"dimension":"Credit default","category":"yes","n_calls":3,"share_calls_pct":0.01,"n_yes":0,"conv_pct":0.0,"ci95_low":0.0,"ci95_high":56.15},{"dimension":"Housing loan","category":"no","n_calls":18615,"share_calls_pct":45.21,"n_yes":2025,"conv_pct":10.88,"ci95_low":10.44,"ci95_high":11.33},{"dimension":"Housing loan","category":"unknown","n_calls":990,"share_calls_pct":2.4,"n_yes":107,"conv_pct":10.81,"ci95_low":9.02,"ci95_high":12.9},{"dimension":"Housing loan","category":"yes","n_calls":21571,"share_calls_pct":52.39,"n_yes":2507,"conv_pct":11.62,"ci95_low":11.2,"ci95_high":12.06},{"dimension":"Personal loan","category":"no","n_calls":33938,"share_calls_pct":82.42,"n_yes":3849,"conv_pct":11.34,"ci95_low":11.01,"ci95_high":11.68},{"dimension":"Personal loan","category":"unknown","n_calls":990,"share_calls_pct":2.4,"n_yes":107,"conv_pct":10.81,"ci95_low":9.02,"ci95_high":12.9},{"dimension":"Personal loan","category":"yes","n_calls":6248,"share_calls_pct":15.17,"n_yes":683,"conv_pct":10.93,"ci95_low":10.18,"ci95_high":11.73},{"dimension":"Contact channel","category":"cellular","n_calls":26135,"share_calls_pct":63.47,"n_yes":3852,"conv_pct":14.74,"ci95_low":14.31,"ci95_high":15.17},{"dimension":"Contact channel","category":"telephone","n_calls":15041,"share_calls_pct":36.53,"n_yes":787,"conv_pct":5.23,"ci95_low":4.89,"ci95_high":5.6},{"dimension":"Previous outcome","category":"failure","n_calls":4252,"share_calls_pct":10.33,"n_yes":605,"conv_pct":14.23,"ci95_low":13.21,"ci95_high":15.31},{"dimension":"Previous outcome","category":"nonexistent","n_calls":35551,"share_calls_pct":86.34,"n_yes":3140,"conv_pct":8.83,"ci95_low":8.54,"ci95_high":9.13},{"dimension":"Previous outcome","category":"success","n_calls":1373,"share_calls_pct":3.33,"n_yes":894,"conv_pct":65.11,"ci95_low":62.55,"ci95_high":67.59},{"dimension":"Days since prev. contact","category":"0-7 days","n_calls":1177,"share_calls_pct":2.86,"n_yes":774,"conv_pct":65.76,"ci95_low":63.0,"ci95_high":68.42},{"dimension":"Days since prev. contact","category":"15+ days","n_calls":62,"share_calls_pct":0.15,"n_yes":36,"conv_pct":58.06,"ci95_low":45.67,"ci95_high":69.52},{"dimension":"Days since prev. contact","category":"8-14 days","n_calls":276,"share_calls_pct":0.67,"n_yes":157,"conv_pct":56.88,"ci95_low":50.99,"ci95_high":62.59},{"dimension":"Days since prev. contact","category":"Never contacted","n_calls":39661,"share_calls_pct":96.32,"n_yes":3672,"conv_pct":9.26,"ci95_low":8.98,"ci95_high":9.55},{"dimension":"Calls this campaign","category":"1 call","n_calls":17634,"share_calls_pct":42.83,"n_yes":2299,"conv_pct":13.04,"ci95_low":12.55,"ci95_high":13.54},{"dimension":"Calls this campaign","category":"10+ calls","n_calls":1094,"share_calls_pct":2.66,"n_yes":39,"conv_pct":3.56,"ci95_low":2.62,"ci95_high":4.84},{"dimension":"Calls this campaign","category":"2 calls","n_calls":10568,"share_calls_pct":25.67,"n_yes":1211,"conv_pct":11.46,"ci95_low":10.87,"ci95_high":12.08},{"dimension":"Calls this campaign","category":"3 calls","n_calls":5340,"share_calls_pct":12.97,"n_yes":574,"conv_pct":10.75,"ci95_low":9.95,"ci95_high":11.61},{"dimension":"Calls this campaign","category":"4-5 calls","n_calls":4249,"share_calls_pct":10.32,"n_yes":369,"conv_pct":8.68,"ci95_low":7.87,"ci95_high":9.57},{"dimension":"Calls this campaign","category":"6-9 calls","n_calls":2291,"share_calls_pct":5.56,"n_yes":147,"conv_pct":6.42,"ci95_low":5.48,"ci95_high":7.49},{"dimension":"Day of week","category":"fri","n_calls":7826,"share_calls_pct":19.01,"n_yes":846,"conv_pct":10.81,"ci95_low":10.14,"ci95_high":11.52},{"dimension":"Day of week","category":"mon","n_calls":8512,"share_calls_pct":20.67,"n_yes":847,"conv_pct":9.95,"ci95_low":9.33,"ci95_high":10.6},{"dimension":"Day of week","category":"thu","n_calls":8618,"share_calls_pct":20.93,"n_yes":1044,"conv_pct":12.11,"ci95_low":11.44,"ci95_high":12.82},{"dimension":"Day of week","category":"tue","n_calls":8086,"share_calls_pct":19.64,"n_yes":953,"conv_pct":11.79,"ci95_low":11.1,"ci95_high":12.51},{"dimension":"Day of week","category":"wed","n_calls":8134,"share_calls_pct":19.75,"n_yes":949,"conv_pct":11.67,"ci95_low":10.99,"ci95_high":12.38},{"dimension":"Month","category":"apr","n_calls":2631,"share_calls_pct":6.39,"n_yes":539,"conv_pct":20.49,"ci95_low":18.99,"ci95_high":22.07},{"dimension":"Month","category":"aug","n_calls":6176,"share_calls_pct":15.0,"n_yes":655,"conv_pct":10.61,"ci95_low":9.86,"ci95_high":11.4},{"dimension":"Month","category":"dec","n_calls":182,"share_calls_pct":0.44,"n_yes":89,"conv_pct":48.9,"ci95_low":41.74,"ci95_high":56.11},{"dimension":"Month","category":"jul","n_calls":7169,"share_calls_pct":17.41,"n_yes":648,"conv_pct":9.04,"ci95_low":8.4,"ci95_high":9.72},{"dimension":"Month","category":"jun","n_calls":5318,"share_calls_pct":12.92,"n_yes":559,"conv_pct":10.51,"ci95_low":9.72,"ci95_high":11.36},{"dimension":"Month","category":"mar","n_calls":546,"share_calls_pct":1.33,"n_yes":276,"conv_pct":50.55,"ci95_low":46.37,"ci95_high":54.72},{"dimension":"Month","category":"may","n_calls":13767,"share_calls_pct":33.43,"n_yes":886,"conv_pct":6.44,"ci95_low":6.04,"ci95_high":6.86},{"dimension":"Month","category":"nov","n_calls":4100,"share_calls_pct":9.96,"n_yes":416,"conv_pct":10.15,"ci95_low":9.26,"ci95_high":11.11},{"dimension":"Month","category":"oct","n_calls":717,"share_calls_pct":1.74,"n_yes":315,"conv_pct":43.93,"ci95_low":40.34,"ci95_high":47.59},{"dimension":"Month","category":"sep","n_calls":570,"share_calls_pct":1.38,"n_yes":256,"conv_pct":44.91,"ci95_low":40.88,"ci95_high":49.02}],"cv":[{"feature":"pdays_bucket","label":"Days since prev. contact","cramers_v_all":0.3256,"p_value_all":0.0,"cramers_v_2008_only":0.0038,"p_value_2008":0.524639,"shift_ratio":""},{"feature":"poutcome","label":"Previous outcome","cramers_v_all":0.3205,"p_value_all":0.0,"cramers_v_2008_only":0.0122,"p_value_2008":0.128072,"shift_ratio":26.3},{"feature":"month","label":"Month","cramers_v_all":0.2745,"p_value_all":0.0,"cramers_v_2008_only":0.1432,"p_value_2008":0.0,"shift_ratio":1.92},{"feature":"age_group","label":"Age group","cramers_v_all":0.1741,"p_value_all":0.0,"cramers_v_2008_only":0.0205,"p_value_2008":0.020027,"shift_ratio":8.48},{"feature":"job","label":"Job","cramers_v_all":0.1528,"p_value_all":0.0,"cramers_v_2008_only":0.0222,"p_value_2008":0.251232,"shift_ratio":6.87},{"feature":"contact","label":"Contact channel","cramers_v_all":0.1447,"p_value_all":0.0,"cramers_v_2008_only":0.0417,"p_value_2008":0.0,"shift_ratio":3.47},{"feature":"default","label":"Credit default","cramers_v_all":0.0994,"p_value_all":0.0,"cramers_v_2008_only":0.0156,"p_value_2008":0.033875,"shift_ratio":6.35},{"feature":"campaign_bucket","label":"Calls this campaign","cramers_v_all":0.0704,"p_value_all":0.0,"cramers_v_2008_only":0.0161,"p_value_2008":0.209136,"shift_ratio":4.38},{"feature":"education","label":"Education","cramers_v_all":0.0684,"p_value_all":0.0,"cramers_v_2008_only":0.0212,"p_value_2008":0.087966,"shift_ratio":3.23},{"feature":"marital","label":"Marital status","cramers_v_all":0.0546,"p_value_all":0.0,"cramers_v_2008_only":0.0166,"p_value_2008":0.054992,"shift_ratio":3.3},{"feature":"day_of_week","label":"Day of week","cramers_v_all":0.0252,"p_value_all":3.1e-05,"cramers_v_2008_only":0.0184,"p_value_2008":0.05232,"shift_ratio":1.37},{"feature":"housing","label":"Housing loan","cramers_v_all":0.0118,"p_value_all":0.056638,"cramers_v_2008_only":0.0117,"p_value_2008":0.151273,"shift_ratio":1.01},{"feature":"loan","label":"Personal loan","cramers_v_all":0.0052,"p_value_all":0.577153,"cramers_v_2008_only":0.0115,"p_value_2008":0.159244,"shift_ratio":0.45}],"ch":[{"specification":"1. Naive bivariate (all years)","n_obs":41176,"coef_log_odds":1.1413,"se_log_odds":0.0406,"odds_ratio":3.131,"or_ci95_low":2.892,"or_ci95_high":3.39,"ame_pp":11.17,"ame_ci95_low_pp":10.38,"ame_ci95_high_pp":11.97,"p_value":0.0},{"specification":"2. Adjusted: Year FE","n_obs":41176,"coef_log_odds":0.5156,"se_log_odds":0.0458,"odds_ratio":1.675,"or_ci95_low":1.531,"or_ci95_high":1.832,"ame_pp":4.47,"ame_ci95_low_pp":3.69,"ame_ci95_high_pp":5.25,"p_value":0.0},{"specification":"3. Adjusted: 26 Month-Block FE (clustered)","n_obs":41176,"coef_log_odds":0.7251,"se_log_odds":0.1645,"odds_ratio":2.065,"or_ci95_low":1.496,"or_ci95_high":2.85,"ame_pp":5.86,"ame_ci95_low_pp":3.29,"ame_ci95_high_pp":8.44,"p_value":1e-05},{"specification":"4. Full controls + Month-Block FE (clustered)","n_obs":41176,"coef_log_odds":0.6621,"se_log_odds":0.1531,"odds_ratio":1.939,"or_ci95_low":1.436,"or_ci95_high":2.618,"ame_pp":5.15,"ame_ci95_low_pp":2.84,"ame_ci95_high_pp":7.47,"p_value":1.5e-05},{"specification":"5. Subsample: 2008 only (raw)","n_obs":27682,"coef_log_odds":0.3951,"se_log_odds":0.0571,"odds_ratio":1.485,"or_ci95_low":1.327,"or_ci95_high":1.66,"ame_pp":1.82,"ame_ci95_low_pp":1.3,"ame_ci95_high_pp":2.34,"p_value":0.0},{"specification":"5. Subsample: 2009 only (raw)","n_obs":11436,"coef_log_odds":0.3688,"se_log_odds":0.0953,"odds_ratio":1.446,"or_ci95_low":1.2,"or_ci95_high":1.743,"ame_pp":5.78,"ame_ci95_low_pp":2.85,"ame_ci95_high_pp":8.7,"p_value":0.000109},{"specification":"5. Subsample: 2010 only (raw)","n_obs":2058,"coef_log_odds":1.2362,"se_log_odds":0.123,"odds_ratio":3.442,"or_ci95_low":2.705,"or_ci95_high":4.381,"ame_pp":29.22,"ame_ci95_low_pp":24.08,"ame_ci95_high_pp":34.37,"p_value":0.0}],"fat":[{"campaign_bucket":"1 call","n_calls":17634,"share_calls_pct":42.83,"conv_all_pct":13.04,"ci95_low_all":12.55,"ci95_high_all":13.54,"conv_2008_pct":4.89,"adj_ame_vs_1call_pp":0.0,"adj_ame_ci_low":0.0,"adj_ame_ci_high":0.0,"p_value":""},{"campaign_bucket":"2 calls","n_calls":10568,"share_calls_pct":25.67,"conv_all_pct":11.46,"ci95_low_all":10.87,"ci95_high_all":12.08,"conv_2008_pct":4.9,"adj_ame_vs_1call_pp":-0.31,"adj_ame_ci_low":-1.34,"adj_ame_ci_high":0.71,"p_value":0.550642},{"campaign_bucket":"3 calls","n_calls":5340,"share_calls_pct":12.97,"conv_all_pct":10.75,"ci95_low_all":9.95,"ci95_high_all":11.61,"conv_2008_pct":5.02,"adj_ame_vs_1call_pp":0.35,"adj_ame_ci_low":-0.8,"adj_ame_ci_high":1.49,"p_value":0.555793},{"campaign_bucket":"4-5 calls","n_calls":4249,"share_calls_pct":10.32,"conv_all_pct":8.68,"ci95_low_all":7.87,"ci95_high_all":9.57,"conv_2008_pct":4.69,"adj_ame_vs_1call_pp":-0.81,"adj_ame_ci_low":-1.93,"adj_ame_ci_high":0.3,"p_value":0.150948},{"campaign_bucket":"6-9 calls","n_calls":2291,"share_calls_pct":5.56,"conv_all_pct":6.42,"ci95_low_all":5.48,"ci95_high_all":7.49,"conv_2008_pct":5.09,"adj_ame_vs_1call_pp":-2.19,"adj_ame_ci_low":-5.59,"adj_ame_ci_high":1.21,"p_value":0.20889},{"campaign_bucket":"10+ calls","n_calls":1094,"share_calls_pct":2.66,"conv_all_pct":3.56,"ci95_low_all":2.62,"ci95_high_all":4.84,"conv_2008_pct":3.14,"adj_ame_vs_1call_pp":-4.38,"adj_ame_ci_low":-6.41,"adj_ame_ci_high":-2.36,"p_value":2.4e-05}],"py":[{"year":2008,"poutcome":"failure","n_calls":699,"n_yes":24,"conv_pct":3.43,"share_of_year_calls_pct":2.5},{"year":2008,"poutcome":"nonexistent","n_calls":26948,"n_yes":1312,"conv_pct":4.87,"share_of_year_calls_pct":97.3},{"year":2008,"poutcome":"success","n_calls":35,"n_yes":3,"conv_pct":8.57,"share_of_year_calls_pct":0.1},{"year":2009,"poutcome":"failure","n_calls":2986,"n_yes":385,"conv_pct":12.89,"share_of_year_calls_pct":26.1},{"year":2009,"poutcome":"nonexistent","n_calls":7760,"n_yes":1450,"conv_pct":18.69,"share_of_year_calls_pct":67.9},{"year":2009,"poutcome":"success","n_calls":690,"n_yes":392,"conv_pct":56.81,"share_of_year_calls_pct":6.0},{"year":2010,"poutcome":"failure","n_calls":567,"n_yes":196,"conv_pct":34.57,"share_of_year_calls_pct":27.6},{"year":2010,"poutcome":"nonexistent","n_calls":843,"n_yes":378,"conv_pct":44.84,"share_of_year_calls_pct":41.0},{"year":2010,"poutcome":"success","n_calls":648,"n_yes":499,"conv_pct":77.01,"share_of_year_calls_pct":31.5}],"bake":[{"roc_auc":0.935,"pr_auc":0.5963,"brier":0.063,"log_loss":0.2088,"f1_at_05":0.5166,"best_th":0.247,"best_f1":0.6169,"prec_at_best_th":0.5529,"rec_at_best_th":0.6976,"top10_capture_pct":54.69,"top20_capture_pct":82.88,"top10_lift":5.47,"top20_lift":4.14,"feature_set":"S0_leaked_duration","model":"Logistic Regression"},{"roc_auc":0.9279,"pr_auc":0.6209,"brier":0.0595,"log_loss":0.1938,"f1_at_05":0.5731,"best_th":0.303,"best_f1":0.6268,"prec_at_best_th":0.5444,"rec_at_best_th":0.7385,"top10_capture_pct":56.28,"top20_capture_pct":84.29,"top10_lift":5.63,"top20_lift":4.21,"feature_set":"S0_leaked_duration","model":"Decision Tree (d=5)"},{"roc_auc":0.9411,"pr_auc":0.6475,"brier":0.0595,"log_loss":0.1926,"f1_at_05":0.4157,"best_th":0.283,"best_f1":0.639,"prec_at_best_th":0.5406,"rec_at_best_th":0.7814,"top10_capture_pct":55.36,"top20_capture_pct":85.41,"top10_lift":5.54,"top20_lift":4.27,"feature_set":"S0_leaked_duration","model":"Random Forest"},{"roc_auc":0.9491,"pr_auc":0.6691,"brier":0.0556,"log_loss":0.173,"f1_at_05":0.5925,"best_th":0.319,"best_f1":0.6545,"prec_at_best_th":0.5751,"rec_at_best_th":0.7592,"top10_capture_pct":57.43,"top20_capture_pct":88.25,"top10_lift":5.74,"top20_lift":4.41,"feature_set":"S0_leaked_duration","model":"Gradient Boosting (HistGBM)"},{"roc_auc":0.7911,"pr_auc":0.4512,"brier":0.0785,"log_loss":0.2772,"f1_at_05":0.3407,"best_th":0.22,"best_f1":0.4894,"prec_at_best_th":0.4465,"rec_at_best_th":0.5415,"top10_capture_pct":43.76,"top20_capture_pct":62.66,"top10_lift":4.38,"top20_lift":3.13,"feature_set":"S1_precall_with_macro","model":"Logistic Regression"},{"roc_auc":0.7843,"pr_auc":0.4384,"brier":0.0783,"log_loss":0.2774,"f1_at_05":0.361,"best_th":0.275,"best_f1":0.4926,"prec_at_best_th":0.4544,"rec_at_best_th":0.5378,"top10_capture_pct":43.67,"top20_capture_pct":61.5,"top10_lift":4.37,"top20_lift":3.08,"feature_set":"S1_precall_with_macro","model":"Decision Tree (d=5)"},{"roc_auc":0.8004,"pr_auc":0.4697,"brier":0.0769,"log_loss":0.2718,"f1_at_05":0.3318,"best_th":0.219,"best_f1":0.5036,"prec_at_best_th":0.4444,"rec_at_best_th":0.5809,"top10_capture_pct":45.18,"top20_capture_pct":64.22,"top10_lift":4.52,"top20_lift":3.21,"feature_set":"S1_precall_with_macro","model":"Random Forest"},{"roc_auc":0.8034,"pr_auc":0.4721,"brier":0.0766,"log_loss":0.2707,"f1_at_05":0.364,"best_th":0.218,"best_f1":0.5071,"prec_at_best_th":0.4574,"rec_at_best_th":0.5689,"top10_capture_pct":45.16,"top20_capture_pct":64.63,"top10_lift":4.52,"top20_lift":3.23,"feature_set":"S1_precall_with_macro","model":"Gradient Boosting (HistGBM)"},{"roc_auc":0.731,"pr_auc":0.3549,"brier":0.0863,"log_loss":0.3053,"f1_at_05":0.2925,"best_th":0.202,"best_f1":0.3662,"prec_at_best_th":0.4801,"rec_at_best_th":0.296,"top10_capture_pct":34.08,"top20_capture_pct":47.49,"top10_lift":3.41,"top20_lift":2.37,"feature_set":"S2_precall_no_macro","model":"Logistic Regression"},{"roc_auc":0.7163,"pr_auc":0.3316,"brier":0.0862,"log_loss":0.3056,"f1_at_05":0.2884,"best_th":0.242,"best_f1":0.376,"prec_at_best_th":0.5077,"rec_at_best_th":0.2986,"top10_capture_pct":33.69,"top20_capture_pct":44.19,"top10_lift":3.37,"top20_lift":2.21,"feature_set":"S2_precall_no_macro","model":"Decision Tree (d=5)"},{"roc_auc":0.7379,"pr_auc":0.3704,"brier":0.0853,"log_loss":0.3021,"f1_at_05":0.3098,"best_th":0.162,"best_f1":0.3888,"prec_at_best_th":0.4315,"rec_at_best_th":0.3537,"top10_capture_pct":36.41,"top20_capture_pct":48.72,"top10_lift":3.64,"top20_lift":2.44,"feature_set":"S2_precall_no_macro","model":"Random Forest"},{"roc_auc":0.7362,"pr_auc":0.3678,"brier":0.0854,"log_loss":0.3024,"f1_at_05":0.2915,"best_th":0.185,"best_f1":0.385,"prec_at_best_th":0.4562,"rec_at_best_th":0.333,"top10_capture_pct":35.96,"top20_capture_pct":48.83,"top10_lift":3.6,"top20_lift":2.44,"feature_set":"S2_precall_no_macro","model":"Gradient Boosting (HistGBM)"},{"roc_auc":0.8035,"pr_auc":0.4725,"brier":0.0765,"log_loss":0.2704,"f1_at_05":0.3602,"best_th":0.209,"best_f1":0.5057,"prec_at_best_th":0.4505,"rec_at_best_th":0.5764,"top10_capture_pct":45.27,"top20_capture_pct":64.54,"top10_lift":4.53,"top20_lift":3.23,"feature_set":"S1_precall_with_macro","model":"HistGBM + Platt Calib."}],"temp":[{"split":"Train 2008 -> Test 2009","feature_set":"S1_precall_with_macro","model":"Logistic Regression","n_train":27682,"n_test":11436,"train_conv_pct":4.84,"test_conv_pct":19.47,"mean_pred_pct":0.05,"roc_auc":0.669,"pr_auc":0.335,"brier":0.1945,"top20_capture_pct":36.24,"top20_lift":1.81},{"split":"Train 2008 -> Test 2009","feature_set":"S1_precall_with_macro","model":"Random Forest","n_train":27682,"n_test":11436,"train_conv_pct":4.84,"test_conv_pct":19.47,"mean_pred_pct":6.62,"roc_auc":0.6766,"pr_auc":0.3139,"brier":0.1695,"top20_capture_pct":35.61,"top20_lift":1.78},{"split":"Train 2008 -> Test 2009","feature_set":"S1_precall_with_macro","model":"Gradient Boosting (HistGBM)","n_train":27682,"n_test":11436,"train_conv_pct":4.84,"test_conv_pct":19.47,"mean_pred_pct":7.12,"roc_auc":0.6516,"pr_auc":0.3081,"brier":0.1718,"top20_capture_pct":35.74,"top20_lift":1.79},{"split":"Train 2008 -> Test 2009","feature_set":"S2_precall_no_macro","model":"Logistic Regression","n_train":27682,"n_test":11436,"train_conv_pct":4.84,"test_conv_pct":19.47,"mean_pred_pct":5.41,"roc_auc":0.5883,"pr_auc":0.2868,"brier":0.1749,"top20_capture_pct":30.0,"top20_lift":1.5},{"split":"Train 2008 -> Test 2009","feature_set":"S2_precall_no_macro","model":"Random Forest","n_train":27682,"n_test":11436,"train_conv_pct":4.84,"test_conv_pct":19.47,"mean_pred_pct":5.41,"roc_auc":0.551,"pr_auc":0.2197,"brier":0.176,"top20_capture_pct":24.34,"top20_lift":1.22},{"split":"Train 2008 -> Test 2009","feature_set":"S2_precall_no_macro","model":"Gradient Boosting (HistGBM)","n_train":27682,"n_test":11436,"train_conv_pct":4.84,"test_conv_pct":19.47,"mean_pred_pct":5.14,"roc_auc":0.5583,"pr_auc":0.2213,"brier":0.1769,"top20_capture_pct":22.5,"top20_lift":1.12},{"split":"Train 2008-09 -> Test 2010","feature_set":"S1_precall_with_macro","model":"Logistic Regression","n_train":39118,"n_test":2058,"train_conv_pct":9.12,"test_conv_pct":52.14,"mean_pred_pct":71.84,"roc_auc":0.5929,"pr_auc":0.6167,"brier":0.3034,"top20_capture_pct":26.47,"top20_lift":1.32},{"split":"Train 2008-09 -> Test 2010","feature_set":"S1_precall_with_macro","model":"Random Forest","n_train":39118,"n_test":2058,"train_conv_pct":9.12,"test_conv_pct":52.14,"mean_pred_pct":33.7,"roc_auc":0.7045,"pr_auc":0.715,"brier":0.2561,"top20_capture_pct":30.01,"top20_lift":1.5},{"split":"Train 2008-09 -> Test 2010","feature_set":"S1_precall_with_macro","model":"Gradient Boosting (HistGBM)","n_train":39118,"n_test":2058,"train_conv_pct":9.12,"test_conv_pct":52.14,"mean_pred_pct":26.24,"roc_auc":0.6689,"pr_auc":0.6742,"brier":0.2972,"top20_capture_pct":27.4,"top20_lift":1.37},{"split":"Train 2008-09 -> Test 2010","feature_set":"S2_precall_no_macro","model":"Logistic Regression","n_train":39118,"n_test":2058,"train_conv_pct":9.12,"test_conv_pct":52.14,"mean_pred_pct":29.06,"roc_auc":0.6955,"pr_auc":0.7034,"brier":0.2787,"top20_capture_pct":30.1,"top20_lift":1.5},{"split":"Train 2008-09 -> Test 2010","feature_set":"S2_precall_no_macro","model":"Random Forest","n_train":39118,"n_test":2058,"train_conv_pct":9.12,"test_conv_pct":52.14,"mean_pred_pct":27.94,"roc_auc":0.697,"pr_auc":0.7142,"brier":0.2779,"top20_capture_pct":30.75,"top20_lift":1.54},{"split":"Train 2008-09 -> Test 2010","feature_set":"S2_precall_no_macro","model":"Gradient Boosting (HistGBM)","n_train":39118,"n_test":2058,"train_conv_pct":9.12,"test_conv_pct":52.14,"mean_pred_pct":29.44,"roc_auc":0.6995,"pr_auc":0.7152,"brier":0.2753,"top20_capture_pct":30.75,"top20_lift":1.54}],"lift_s1":[{"decile":1,"n_leads":4118,"avg_pred_pct":50.79,"actual_conv_pct":50.87,"n_yes":2095,"lift_vs_avg":4.52,"cum_yes_capture_pct":45.16},{"decile":2,"n_leads":4118,"avg_pred_pct":20.15,"actual_conv_pct":21.93,"n_yes":903,"lift_vs_avg":1.95,"cum_yes_capture_pct":64.63},{"decile":3,"n_leads":4117,"avg_pred_pct":8.9,"actual_conv_pct":8.16,"n_yes":336,"lift_vs_avg":0.72,"cum_yes_capture_pct":71.87},{"decile":4,"n_leads":4118,"avg_pred_pct":6.8,"actual_conv_pct":6.61,"n_yes":272,"lift_vs_avg":0.59,"cum_yes_capture_pct":77.73},{"decile":5,"n_leads":4117,"avg_pred_pct":5.97,"actual_conv_pct":5.59,"n_yes":230,"lift_vs_avg":0.5,"cum_yes_capture_pct":82.69},{"decile":6,"n_leads":4118,"avg_pred_pct":5.34,"actual_conv_pct":5.12,"n_yes":211,"lift_vs_avg":0.45,"cum_yes_capture_pct":87.24},{"decile":7,"n_leads":4117,"avg_pred_pct":4.72,"actual_conv_pct":4.66,"n_yes":192,"lift_vs_avg":0.41,"cum_yes_capture_pct":91.38},{"decile":8,"n_leads":4118,"avg_pred_pct":4.16,"actual_conv_pct":3.47,"n_yes":143,"lift_vs_avg":0.31,"cum_yes_capture_pct":94.46},{"decile":9,"n_leads":4117,"avg_pred_pct":3.46,"actual_conv_pct":3.25,"n_yes":134,"lift_vs_avg":0.29,"cum_yes_capture_pct":97.35},{"decile":10,"n_leads":4118,"avg_pred_pct":2.66,"actual_conv_pct":2.99,"n_yes":123,"lift_vs_avg":0.27,"cum_yes_capture_pct":100.0}],"lift_s2":[{"decile":1,"n_leads":4118,"avg_pred_pct":39.65,"actual_conv_pct":40.51,"n_yes":1668,"lift_vs_avg":3.6,"cum_yes_capture_pct":35.96},{"decile":2,"n_leads":4118,"avg_pred_pct":14.25,"actual_conv_pct":14.5,"n_yes":597,"lift_vs_avg":1.29,"cum_yes_capture_pct":48.83},{"decile":3,"n_leads":4117,"avg_pred_pct":12.49,"actual_conv_pct":12.44,"n_yes":512,"lift_vs_avg":1.1,"cum_yes_capture_pct":59.86},{"decile":4,"n_leads":4118,"avg_pred_pct":11.18,"actual_conv_pct":10.73,"n_yes":442,"lift_vs_avg":0.95,"cum_yes_capture_pct":69.39},{"decile":5,"n_leads":4117,"avg_pred_pct":9.52,"actual_conv_pct":9.55,"n_yes":393,"lift_vs_avg":0.85,"cum_yes_capture_pct":77.86},{"decile":6,"n_leads":4118,"avg_pred_pct":7.24,"actual_conv_pct":6.8,"n_yes":280,"lift_vs_avg":0.6,"cum_yes_capture_pct":83.9},{"decile":7,"n_leads":4117,"avg_pred_pct":5.89,"actual_conv_pct":4.98,"n_yes":205,"lift_vs_avg":0.44,"cum_yes_capture_pct":88.32},{"decile":8,"n_leads":4118,"avg_pred_pct":5.15,"actual_conv_pct":4.86,"n_yes":200,"lift_vs_avg":0.43,"cum_yes_capture_pct":92.63},{"decile":9,"n_leads":4117,"avg_pred_pct":4.42,"actual_conv_pct":4.93,"n_yes":203,"lift_vs_avg":0.44,"cum_yes_capture_pct":97.0},{"decile":10,"n_leads":4118,"avg_pred_pct":3.26,"actual_conv_pct":3.38,"n_yes":139,"lift_vs_avg":0.3,"cum_yes_capture_pct":100.0}],"imp":[{"feature_set":"S1_precall_with_macro","feature":"nr.employed","importance_mean":0.0501,"importance_std":0.004},{"feature_set":"S1_precall_with_macro","feature":"cons.price.idx","importance_mean":0.0283,"importance_std":0.0032},{"feature_set":"S1_precall_with_macro","feature":"emp.var.rate","importance_mean":0.021,"importance_std":0.0017},{"feature_set":"S1_precall_with_macro","feature":"euribor3m","importance_mean":0.0132,"importance_std":0.0012},{"feature_set":"S1_precall_with_macro","feature":"contact","importance_mean":0.0114,"importance_std":0.0027},{"feature_set":"S1_precall_with_macro","feature":"month","importance_mean":0.0097,"importance_std":0.001},{"feature_set":"S1_precall_with_macro","feature":"cons.conf.idx","importance_mean":0.0064,"importance_std":0.0013},{"feature_set":"S1_precall_with_macro","feature":"campaign","importance_mean":0.0046,"importance_std":0.0029},{"feature_set":"S1_precall_with_macro","feature":"was_prev_contacted","importance_mean":0.0029,"importance_std":0.0008},{"feature_set":"S1_precall_with_macro","feature":"age","importance_mean":0.0026,"importance_std":0.0008},{"feature_set":"S1_precall_with_macro","feature":"day_of_week","importance_mean":0.0026,"importance_std":0.001},{"feature_set":"S1_precall_with_macro","feature":"poutcome","importance_mean":0.0017,"importance_std":0.0005},{"feature_set":"S1_precall_with_macro","feature":"default","importance_mean":0.0005,"importance_std":0.0005},{"feature_set":"S1_precall_with_macro","feature":"previous","importance_mean":0.0004,"importance_std":0.0004},{"feature_set":"S1_precall_with_macro","feature":"pdays_bucket","importance_mean":0.0002,"importance_std":0.0002},{"feature_set":"S1_precall_with_macro","feature":"job","importance_mean":0.0,"importance_std":0.0004},{"feature_set":"S1_precall_with_macro","feature":"housing","importance_mean":-0.0002,"importance_std":0.0003},{"feature_set":"S1_precall_with_macro","feature":"loan","importance_mean":-0.0002,"importance_std":0.0004},{"feature_set":"S1_precall_with_macro","feature":"marital","importance_mean":-0.0005,"importance_std":0.0004},{"feature_set":"S1_precall_with_macro","feature":"education","importance_mean":-0.0012,"importance_std":0.0006},{"feature_set":"S2_precall_no_macro","feature":"contact","importance_mean":0.0526,"importance_std":0.0032},{"feature_set":"S2_precall_no_macro","feature":"was_prev_contacted","importance_mean":0.0257,"importance_std":0.0021},{"feature_set":"S2_precall_no_macro","feature":"age","importance_mean":0.0255,"importance_std":0.0026},{"feature_set":"S2_precall_no_macro","feature":"default","importance_mean":0.02,"importance_std":0.0025},{"feature_set":"S2_precall_no_macro","feature":"campaign","importance_mean":0.0107,"importance_std":0.0045},{"feature_set":"S2_precall_no_macro","feature":"job","importance_mean":0.006,"importance_std":0.0018},{"feature_set":"S2_precall_no_macro","feature":"education","importance_mean":0.0037,"importance_std":0.0011},{"feature_set":"S2_precall_no_macro","feature":"poutcome","importance_mean":0.0015,"importance_std":0.0007},{"feature_set":"S2_precall_no_macro","feature":"previous","importance_mean":0.001,"importance_std":0.0007},{"feature_set":"S2_precall_no_macro","feature":"marital","importance_mean":0.0009,"importance_std":0.0003},{"feature_set":"S2_precall_no_macro","feature":"day_of_week","importance_mean":0.0004,"importance_std":0.0006},{"feature_set":"S2_precall_no_macro","feature":"loan","importance_mean":0.0002,"importance_std":0.0002},{"feature_set":"S2_precall_no_macro","feature":"housing","importance_mean":-0.0,"importance_std":0.0001},{"feature_set":"S2_precall_no_macro","feature":"pdays_bucket","importance_mean":-0.0,"importance_std":0.0}],"ame":[{"term":"C(year, Treatment(2008))[T.2010]","coef":2.3436,"odds_ratio":10.419,"ame_pp":19.13,"ci95_low_pp":18.14,"ci95_high_pp":20.12,"p_value":0.0},{"term":"C(poutcome, Treatment('nonexistent'))[T.success]","coef":1.499,"odds_ratio":4.477,"ame_pp":12.23,"ci95_low_pp":11.2,"ci95_high_pp":13.27,"p_value":0.0},{"term":"C(year, Treatment(2008))[T.2009]","coef":1.2338,"odds_ratio":3.434,"ame_pp":10.07,"ci95_low_pp":9.38,"ci95_high_pp":10.77,"p_value":0.0},{"term":"C(age_group, Treatment('30-39'))[T.60+]","coef":0.8567,"odds_ratio":2.355,"ame_pp":6.99,"ci95_low_pp":5.74,"ci95_high_pp":8.25,"p_value":0.0},{"term":"C(education, Treatment('university.degree'))[T.illiterate]","coef":0.7791,"odds_ratio":2.179,"ame_pp":6.36,"ci95_low_pp":-3.63,"ci95_high_pp":16.35,"p_value":0.212276},{"term":"C(poutcome, Treatment('nonexistent'))[T.failure]","coef":-0.4667,"odds_ratio":0.627,"ame_pp":-3.81,"ci95_low_pp":-4.65,"ci95_high_pp":-2.96,"p_value":0.0},{"term":"is_cellular","coef":0.45,"odds_ratio":1.568,"ame_pp":3.67,"ci95_low_pp":2.92,"ci95_high_pp":4.42,"p_value":0.0},{"term":"default_unknown","coef":-0.3851,"odds_ratio":0.68,"ame_pp":-3.14,"ci95_low_pp":-4.05,"ci95_high_pp":-2.24,"p_value":0.0},{"term":"C(education, Treatment('university.degree'))[T.basic.9y]","coef":-0.3695,"odds_ratio":0.691,"ame_pp":-3.02,"ci95_low_pp":-3.97,"ci95_high_pp":-2.06,"p_value":0.0},{"term":"C(education, Treatment('university.degree'))[T.basic.4y]","coef":-0.2873,"odds_ratio":0.75,"ame_pp":-2.34,"ci95_low_pp":-3.45,"ci95_high_pp":-1.24,"p_value":3e-05},{"term":"C(age_group, Treatment('30-39'))[T.50-59]","coef":0.2309,"odds_ratio":1.26,"ame_pp":1.88,"ci95_low_pp":1.02,"ci95_high_pp":2.75,"p_value":2.1e-05},{"term":"C(age_group, Treatment('30-39'))[T.17-29]","coef":0.2162,"odds_ratio":1.241,"ame_pp":1.76,"ci95_low_pp":0.94,"ci95_high_pp":2.59,"p_value":2.8e-05},{"term":"C(education, Treatment('university.degree'))[T.basic.6y]","coef":-0.2006,"odds_ratio":0.818,"ame_pp":-1.64,"ci95_low_pp":-3.04,"ci95_high_pp":-0.24,"p_value":0.022073},{"term":"C(education, Treatment('university.degree'))[T.high.school]","coef":-0.1897,"odds_ratio":0.827,"ame_pp":-1.55,"ci95_low_pp":-2.3,"ci95_high_pp":-0.8,"p_value":5.1e-05},{"term":"log_campaign","coef":-0.1663,"odds_ratio":0.847,"ame_pp":-1.36,"ci95_low_pp":-1.8,"ci95_high_pp":-0.91,"p_value":0.0},{"term":"C(marital, Treatment('married'))[T.unknown]","coef":0.1664,"odds_ratio":1.181,"ame_pp":1.36,"ci95_low_pp":-4.34,"ci95_high_pp":7.05,"p_value":0.640234},{"term":"C(education, Treatment('university.degree'))[T.professional.course]","coef":-0.1343,"odds_ratio":0.874,"ame_pp":-1.1,"ci95_low_pp":-2.0,"ci95_high_pp":-0.19,"p_value":0.017793},{"term":"C(marital, Treatment('married'))[T.single]","coef":0.0798,"odds_ratio":1.083,"ame_pp":0.65,"ci95_low_pp":-0.04,"ci95_high_pp":1.35,"p_value":0.066638},{"term":"C(marital, Treatment('married'))[T.divorced]","coef":-0.0507,"odds_ratio":0.951,"ame_pp":-0.41,"ci95_low_pp":-1.35,"ci95_high_pp":0.52,"p_value":0.387507},{"term":"housing_yes","coef":-0.0445,"odds_ratio":0.956,"ame_pp":-0.36,"ci95_low_pp":-0.93,"ci95_high_pp":0.2,"p_value":0.206482},{"term":"C(age_group, Treatment('30-39'))[T.40-49]","coef":-0.0433,"odds_ratio":0.958,"ame_pp":-0.35,"ci95_low_pp":-1.13,"ci95_high_pp":0.43,"p_value":0.374443},{"term":"loan_yes","coef":-0.0389,"odds_ratio":0.962,"ame_pp":-0.32,"ci95_low_pp":-1.1,"ci95_high_pp":0.46,"p_value":0.425226},{"term":"loan_unknown","coef":-0.0251,"odds_ratio":0.975,"ame_pp":-0.21,"ci95_low_pp":-2.06,"ci95_high_pp":1.65,"p_value":0.828786},{"term":"C(education, Treatment('university.degree'))[T.unknown]","coef":-0.0029,"odds_ratio":0.997,"ame_pp":-0.02,"ci95_low_pp":-1.39,"ci95_high_pp":1.35,"p_value":0.973467}],"lead_coefs":{"intercept":-2.93573,"terms":{"C(poutcome, Treatment('nonexistent'))[T.failure]":-0.46669,"C(poutcome, Treatment('nonexistent'))[T.success]":1.49899,"C(age_group, Treatment('30-39'))[T.17-29]":0.21617,"C(age_group, Treatment('30-39'))[T.40-49]":-0.04333,"C(age_group, Treatment('30-39'))[T.50-59]":0.23092,"C(age_group, Treatment('30-39'))[T.60+]":0.85674,"C(education, Treatment('university.degree'))[T.basic.4y]":-0.2873,"C(education, Treatment('university.degree'))[T.basic.6y]":-0.20057,"C(education, Treatment('university.degree'))[T.basic.9y]":-0.36949,"C(education, Treatment('university.degree'))[T.high.school]":-0.18965,"C(education, Treatment('university.degree'))[T.illiterate]":0.77909,"C(education, Treatment('university.degree'))[T.professional.course]":-0.13431,"C(education, Treatment('university.degree'))[T.unknown]":-0.00285,"C(marital, Treatment('married'))[T.divorced]":-0.0507,"C(marital, Treatment('married'))[T.single]":0.07977,"C(marital, Treatment('married'))[T.unknown]":0.16641,"C(year, Treatment(2008))[T.2009]":1.23381,"C(year, Treatment(2008))[T.2010]":2.34364,"is_cellular":0.45002,"log_campaign":-0.16628,"default_unknown":-0.38512,"housing_yes":-0.04451,"loan_yes":-0.03887,"loan_unknown":-0.02512}},"curves":{"roc_s1":{"Logistic Regression":[{"x":0.0,"y":0.0},{"x":0.0016,"y":0.0526},{"x":0.0033,"y":0.0923},{"x":0.005,"y":0.1214},{"x":0.0068,"y":0.1474},{"x":0.0086,"y":0.1729},{"x":0.0109,"y":0.1992},{"x":0.014,"y":0.2203},{"x":0.0168,"y":0.2442},{"x":0.0198,"y":0.2613},{"x":0.0233,"y":0.2811},{"x":0.0267,"y":0.2966},{"x":0.0299,"y":0.3158},{"x":0.0332,"y":0.3313},{"x":0.0365,"y":0.3488},{"x":0.0398,"y":0.3647},{"x":0.0435,"y":0.3822},{"x":0.0472,"y":0.3988},{"x":0.0517,"y":0.413},{"x":0.0551,"y":0.4294},{"x":0.0584,"y":0.4438},{"x":0.0628,"y":0.4609},{"x":0.0663,"y":0.4768},{"x":0.0703,"y":0.4911},{"x":0.0743,"y":0.5068},{"x":0.0786,"y":0.5199},{"x":0.0834,"y":0.534},{"x":0.0883,"y":0.5469},{"x":0.0939,"y":0.5598},{"x":0.1006,"y":0.573},{"x":0.1081,"y":0.5868},{"x":0.1153,"y":0.598},{"x":0.1265,"y":0.6092},{"x":0.1369,"y":0.6197},{"x":0.1497,"y":0.6303},{"x":0.1593,"y":0.6409},{"x":0.1699,"y":0.6508},{"x":0.184,"y":0.6613},{"x":0.1988,"y":0.6719},{"x":0.2106,"y":0.6823},{"x":0.2252,"y":0.6909},{"x":0.2399,"y":0.6997},{"x":0.2561,"y":0.7094},{"x":0.2721,"y":0.7183},{"x":0.2876,"y":0.7273},{"x":0.3027,"y":0.7355},{"x":0.3169,"y":0.7441},{"x":0.3348,"y":0.7538},{"x":0.3497,"y":0.7618},{"x":0.3693,"y":0.7702},{"x":0.3865,"y":0.779},{"x":0.4048,"y":0.7879},{"x":0.4168,"y":0.7961},{"x":0.4379,"y":0.8038},{"x":0.4556,"y":0.8142},{"x":0.4763,"y":0.823},{"x":0.5009,"y":0.8316},{"x":0.516,"y":0.8403},{"x":0.5326,"y":0.8502},{"x":0.5584,"y":0.8586},{"x":0.5863,"y":0.8681},{"x":0.6103,"y":0.8778},{"x":0.6346,"y":0.8879},{"x":0.6565,"y":0.8961},{"x":0.685,"y":0.9049},{"x":0.7153,"y":0.914},{"x":0.7456,"y":0.9237},{"x":0.7664,"y":0.933},{"x":0.8021,"y":0.9435},{"x":0.8271,"y":0.9524},{"x":0.8546,"y":0.9612},{"x":0.8932,"y":0.9707},{"x":0.9331,"y":0.9804},{"x":0.9644,"y":0.9897},{"x":1.0,"y":1.0}],"Decision Tree (d=5)":[{"x":0.0,"y":0.0},{"x":0.0002,"y":0.0067},{"x":0.001,"y":0.0302},{"x":0.0019,"y":0.0498},{"x":0.0035,"y":0.0888},{"x":0.0046,"y":0.1201},{"x":0.0048,"y":0.1222},{"x":0.0053,"y":0.1311},{"x":0.0056,"y":0.1336},{"x":0.0061,"y":0.1408},{"x":0.007,"y":0.1498},{"x":0.0074,"y":0.1546},{"x":0.008,"y":0.1621},{"x":0.0101,"y":0.1822},{"x":0.0118,"y":0.1975},{"x":0.0147,"y":0.2272},{"x":0.0157,"y":0.2397},{"x":0.0163,"y":0.2442},{"x":0.0178,"y":0.2511},{"x":0.0181,"y":0.2533},{"x":0.019,"y":0.2591},{"x":0.0207,"y":0.2679},{"x":0.0209,"y":0.2705},{"x":0.0217,"y":0.2776},{"x":0.022,"y":0.2789},{"x":0.0238,"y":0.2878},{"x":0.0266,"y":0.3048},{"x":0.0268,"y":0.3067},{"x":0.0288,"y":0.319},{"x":0.0294,"y":0.3218},{"x":0.0309,"y":0.332},{"x":0.0318,"y":0.3365},{"x":0.0321,"y":0.3389},{"x":0.0329,"y":0.3434},{"x":0.0336,"y":0.3496},{"x":0.034,"y":0.3527},{"x":0.0349,"y":0.3561},{"x":0.0357,"y":0.3617},{"x":0.0361,"y":0.3652},{"x":0.0386,"y":0.3753},{"x":0.0399,"y":0.3822},{"x":0.0486,"y":0.4066},{"x":0.0566,"y":0.4329},{"x":0.0568,"y":0.4346},{"x":0.0688,"y":0.4854},{"x":0.0741,"y":0.5113},{"x":0.0758,"y":0.5208},{"x":0.0783,"y":0.5262},{"x":0.0789,"y":0.5279},{"x":0.0813,"y":0.5352},{"x":0.0832,"y":0.5391},{"x":0.084,"y":0.5404},{"x":0.0868,"y":0.5449},{"x":0.0873,"y":0.5462},{"x":0.089,"y":0.5501},{"x":0.0904,"y":0.5529},{"x":0.0995,"y":0.5637},{"x":0.1183,"y":0.5876},{"x":0.1391,"y":0.609},{"x":0.1499,"y":0.6197},{"x":0.1709,"y":0.6402},{"x":0.183,"y":0.6538},{"x":0.2106,"y":0.671},{"x":0.2115,"y":0.6721},{"x":0.2434,"y":0.6892},{"x":0.4351,"y":0.7812},{"x":0.6252,"y":0.8819},{"x":0.6259,"y":0.8825},{"x":0.6766,"y":0.9073},{"x":0.7131,"y":0.9179},{"x":0.7864,"y":0.9429},{"x":0.9151,"y":0.9819},{"x":0.9457,"y":0.9888},{"x":0.997,"y":0.9996},{"x":1.0,"y":1.0}],"Random Forest":[{"x":0.0,"y":0.0},{"x":0.0017,"y":0.0623},{"x":0.0035,"y":0.0998},{"x":0.0054,"y":0.1328},{"x":0.0073,"y":0.1615},{"x":0.0097,"y":0.1843},{"x":0.0121,"y":0.2087},{"x":0.0144,"y":0.2326},{"x":0.0166,"y":0.2535},{"x":0.019,"y":0.2705},{"x":0.022,"y":0.2912},{"x":0.0242,"y":0.3098},{"x":0.0271,"y":0.327},{"x":0.0301,"y":0.3432},{"x":0.034,"y":0.36},{"x":0.0376,"y":0.3779},{"x":0.0414,"y":0.3938},{"x":0.0447,"y":0.4087},{"x":0.0478,"y":0.4229},{"x":0.0515,"y":0.4385},{"x":0.0554,"y":0.4523},{"x":0.0602,"y":0.4695},{"x":0.0634,"y":0.4831},{"x":0.0674,"y":0.4986},{"x":0.0714,"y":0.5133},{"x":0.0749,"y":0.5273},{"x":0.0802,"y":0.5413},{"x":0.0842,"y":0.5574},{"x":0.0892,"y":0.5706},{"x":0.0944,"y":0.5848},{"x":0.1016,"y":0.5958},{"x":0.108,"y":0.6077},{"x":0.1193,"y":0.618},{"x":0.1325,"y":0.6297},{"x":0.1434,"y":0.6413},{"x":0.1558,"y":0.651},{"x":0.1681,"y":0.6611},{"x":0.1799,"y":0.6717},{"x":0.1942,"y":0.6814},{"x":0.2089,"y":0.6905},{"x":0.2206,"y":0.6997},{"x":0.239,"y":0.7099},{"x":0.2525,"y":0.7185},{"x":0.2693,"y":0.7286},{"x":0.2886,"y":0.737},{"x":0.3005,"y":0.7465},{"x":0.3187,"y":0.7547},{"x":0.3379,"y":0.765},{"x":0.357,"y":0.7739},{"x":0.3755,"y":0.7834},{"x":0.3958,"y":0.7913},{"x":0.4163,"y":0.7991},{"x":0.4288,"y":0.8081},{"x":0.4456,"y":0.8168},{"x":0.4607,"y":0.826},{"x":0.4785,"y":0.8338},{"x":0.4972,"y":0.8413},{"x":0.517,"y":0.8498},{"x":0.5412,"y":0.859},{"x":0.5606,"y":0.8676},{"x":0.5805,"y":0.8765},{"x":0.6037,"y":0.8862},{"x":0.6241,"y":0.8937},{"x":0.6541,"y":0.9032},{"x":0.6757,"y":0.9121},{"x":0.701,"y":0.9215},{"x":0.7368,"y":0.9308},{"x":0.7687,"y":0.9394},{"x":0.8049,"y":0.9487},{"x":0.8342,"y":0.958},{"x":0.8642,"y":0.9674},{"x":0.9015,"y":0.9759},{"x":0.9356,"y":0.9834},{"x":0.9674,"y":0.9918},{"x":1.0,"y":1.0}],"Gradient Boosting (HistGBM)":[{"x":0.0,"y":0.0},{"x":0.0025,"y":0.0875},{"x":0.0062,"y":0.1388},{"x":0.0099,"y":0.185},{"x":0.0135,"y":0.2244},{"x":0.0175,"y":0.2626},{"x":0.0213,"y":0.2955},{"x":0.0267,"y":0.327},{"x":0.0322,"y":0.3548},{"x":0.039,"y":0.3805},{"x":0.0448,"y":0.407},{"x":0.0516,"y":0.4333},{"x":0.0574,"y":0.4609},{"x":0.0638,"y":0.4885},{"x":0.0703,"y":0.5133},{"x":0.0768,"y":0.54},{"x":0.0839,"y":0.562},{"x":0.0921,"y":0.5837},{"x":0.1014,"y":0.5995},{"x":0.1129,"y":0.6124},{"x":0.1243,"y":0.6256},{"x":0.1357,"y":0.6385},{"x":0.1477,"y":0.6486},{"x":0.161,"y":0.6613},{"x":0.1746,"y":0.6717},{"x":0.1901,"y":0.6808},{"x":0.2041,"y":0.6898},{"x":0.2168,"y":0.6995},{"x":0.2293,"y":0.709},{"x":0.2425,"y":0.7163},{"x":0.2569,"y":0.7241},{"x":0.2706,"y":0.7323},{"x":0.2842,"y":0.74},{"x":0.2977,"y":0.7474},{"x":0.312,"y":0.754},{"x":0.3253,"y":0.762},{"x":0.3394,"y":0.7693},{"x":0.3529,"y":0.778},{"x":0.3659,"y":0.7855},{"x":0.38,"y":0.7926},{"x":0.3963,"y":0.8004},{"x":0.412,"y":0.8066},{"x":0.4267,"y":0.8122},{"x":0.4428,"y":0.8194},{"x":0.4601,"y":0.828},{"x":0.4766,"y":0.836},{"x":0.4922,"y":0.8424},{"x":0.5085,"y":0.8495},{"x":0.5233,"y":0.8571},{"x":0.5393,"y":0.8625},{"x":0.5567,"y":0.8694},{"x":0.5728,"y":0.8754},{"x":0.5864,"y":0.8825},{"x":0.6056,"y":0.8909},{"x":0.6247,"y":0.8974},{"x":0.6422,"y":0.9019},{"x":0.6601,"y":0.9086},{"x":0.6773,"y":0.9144},{"x":0.6962,"y":0.9202},{"x":0.7155,"y":0.9241},{"x":0.7338,"y":0.9299},{"x":0.7516,"y":0.9353},{"x":0.7715,"y":0.9422},{"x":0.7922,"y":0.9487},{"x":0.8137,"y":0.9539},{"x":0.832,"y":0.9606},{"x":0.8525,"y":0.9657},{"x":0.8709,"y":0.9703},{"x":0.8876,"y":0.9733},{"x":0.9042,"y":0.9769},{"x":0.9225,"y":0.9806},{"x":0.9395,"y":0.9836},{"x":0.9573,"y":0.9875},{"x":0.9739,"y":0.992},{"x":1.0,"y":1.0}]},"pr_s1":{"Logistic Regression":[{"x":0.0,"y":1.0},{"x":0.0923,"y":0.7796},{"x":0.1712,"y":0.7205},{"x":0.2337,"y":0.655},{"x":0.2854,"y":0.5994},{"x":0.3326,"y":0.5582},{"x":0.3794,"y":0.5301},{"x":0.4163,"y":0.4987},{"x":0.4604,"y":0.4828},{"x":0.5005,"y":0.4663},{"x":0.5355,"y":0.4482},{"x":0.5637,"y":0.429},{"x":0.5859,"y":0.4087},{"x":0.6038,"y":0.3889},{"x":0.618,"y":0.3696},{"x":0.6284,"y":0.3504},{"x":0.6422,"y":0.3355},{"x":0.6547,"y":0.3219},{"x":0.6639,"y":0.3082},{"x":0.6758,"y":0.2971},{"x":0.6857,"y":0.2863},{"x":0.695,"y":0.2762},{"x":0.703,"y":0.2665},{"x":0.7114,"y":0.2579},{"x":0.7193,"y":0.2498},{"x":0.728,"y":0.2427},{"x":0.7362,"y":0.2358},{"x":0.7443,"y":0.2295},{"x":0.7521,"y":0.2236},{"x":0.7594,"y":0.2179},{"x":0.7659,"y":0.2124},{"x":0.7739,"y":0.2076},{"x":0.7808,"y":0.2029},{"x":0.7872,"y":0.1984},{"x":0.7969,"y":0.1948},{"x":0.8019,"y":0.1904},{"x":0.8092,"y":0.1868},{"x":0.8163,"y":0.1834},{"x":0.823,"y":0.18},{"x":0.8271,"y":0.1762},{"x":0.8344,"y":0.1733},{"x":0.8433,"y":0.1709},{"x":0.8504,"y":0.1683},{"x":0.856,"y":0.1654},{"x":0.8603,"y":0.1625},{"x":0.8646,"y":0.1597},{"x":0.8711,"y":0.1574},{"x":0.8769,"y":0.1551},{"x":0.8817,"y":0.1527},{"x":0.8879,"y":0.1507},{"x":0.8944,"y":0.1488},{"x":0.8985,"y":0.1465},{"x":0.9034,"y":0.1445},{"x":0.9088,"y":0.1426},{"x":0.9133,"y":0.1407},{"x":0.9155,"y":0.1385},{"x":0.9213,"y":0.1369},{"x":0.9265,"y":0.1353},{"x":0.933,"y":0.1339},{"x":0.9371,"y":0.1322},{"x":0.9418,"y":0.1307},{"x":0.9461,"y":0.1291},{"x":0.9517,"y":0.1278},{"x":0.9543,"y":0.1261},{"x":0.961,"y":0.125},{"x":0.9649,"y":0.1236},{"x":0.9683,"y":0.1222},{"x":0.9715,"y":0.1208},{"x":0.9759,"y":0.1196},{"x":0.9787,"y":0.1182},{"x":0.9828,"y":0.117},{"x":0.9873,"y":0.1159},{"x":0.992,"y":0.1148},{"x":0.9961,"y":0.1137},{"x":1.0,"y":0.1127}],"Decision Tree (d=5)":[{"x":0.0,"y":1.0},{"x":0.0067,"y":0.7949},{"x":0.0302,"y":0.7865},{"x":0.0498,"y":0.7649},{"x":0.0888,"y":0.7644},{"x":0.1201,"y":0.7693},{"x":0.1222,"y":0.7621},{"x":0.1311,"y":0.76},{"x":0.138,"y":0.7521},{"x":0.1408,"y":0.7454},{"x":0.1498,"y":0.7316},{"x":0.1546,"y":0.7257},{"x":0.1621,"y":0.7196},{"x":0.1822,"y":0.696},{"x":0.1975,"y":0.6805},{"x":0.2272,"y":0.6625},{"x":0.241,"y":0.6569},{"x":0.2442,"y":0.6549},{"x":0.2511,"y":0.6415},{"x":0.2561,"y":0.6367},{"x":0.2591,"y":0.6333},{"x":0.2651,"y":0.6253},{"x":0.2679,"y":0.6218},{"x":0.2738,"y":0.6189},{"x":0.2789,"y":0.6174},{"x":0.2858,"y":0.6074},{"x":0.2958,"y":0.5983},{"x":0.3067,"y":0.5924},{"x":0.3167,"y":0.5869},{"x":0.3199,"y":0.5813},{"x":0.332,"y":0.5772},{"x":0.3341,"y":0.5747},{"x":0.3389,"y":0.5725},{"x":0.3417,"y":0.5708},{"x":0.3464,"y":0.5701},{"x":0.3527,"y":0.5685},{"x":0.3542,"y":0.566},{"x":0.3589,"y":0.5644},{"x":0.3652,"y":0.5624},{"x":0.3671,"y":0.5593},{"x":0.3822,"y":0.5487},{"x":0.4066,"y":0.5153},{"x":0.4281,"y":0.4961},{"x":0.4346,"y":0.4925},{"x":0.4594,"y":0.481},{"x":0.5113,"y":0.4671},{"x":0.5208,"y":0.4658},{"x":0.5243,"y":0.4621},{"x":0.5279,"y":0.4593},{"x":0.5352,"y":0.4554},{"x":0.5378,"y":0.4544},{"x":0.5404,"y":0.4497},{"x":0.5449,"y":0.4437},{"x":0.5462,"y":0.4426},{"x":0.5501,"y":0.4396},{"x":0.5514,"y":0.4383},{"x":0.5637,"y":0.4184},{"x":0.5876,"y":0.3868},{"x":0.5984,"y":0.3691},{"x":0.6197,"y":0.3442},{"x":0.6402,"y":0.3224},{"x":0.6538,"y":0.312},{"x":0.671,"y":0.2881},{"x":0.6721,"y":0.2875},{"x":0.6892,"y":0.2644},{"x":0.7812,"y":0.1856},{"x":0.8306,"y":0.1659},{"x":0.8825,"y":0.1518},{"x":0.9073,"y":0.1455},{"x":0.9179,"y":0.1405},{"x":0.9429,"y":0.1321},{"x":0.9819,"y":0.1199},{"x":0.9888,"y":0.1172},{"x":0.9996,"y":0.1129},{"x":1.0,"y":0.1127}],"Random Forest":[{"x":0.0,"y":1.0},{"x":0.0946,"y":0.7967},{"x":0.1718,"y":0.7239},{"x":0.2369,"y":0.6644},{"x":0.2981,"y":0.6258},{"x":0.3492,"y":0.5867},{"x":0.3917,"y":0.5483},{"x":0.4348,"y":0.5213},{"x":0.4727,"y":0.4958},{"x":0.5122,"y":0.4772},{"x":0.548,"y":0.4595},{"x":0.5818,"y":0.4433},{"x":0.6029,"y":0.421},{"x":0.6172,"y":0.3977},{"x":0.6292,"y":0.3765},{"x":0.643,"y":0.3592},{"x":0.6536,"y":0.3422},{"x":0.6676,"y":0.3288},{"x":0.6756,"y":0.3141},{"x":0.6868,"y":0.3024},{"x":0.6956,"y":0.2907},{"x":0.7045,"y":0.2804},{"x":0.7131,"y":0.2709},{"x":0.7221,"y":0.2623},{"x":0.7299,"y":0.254},{"x":0.7355,"y":0.2456},{"x":0.7467,"y":0.2396},{"x":0.7532,"y":0.2326},{"x":0.7603,"y":0.2265},{"x":0.767,"y":0.2206},{"x":0.775,"y":0.2154},{"x":0.7827,"y":0.2106},{"x":0.7877,"y":0.2052},{"x":0.7928,"y":0.2003},{"x":0.7991,"y":0.1959},{"x":0.8086,"y":0.1925},{"x":0.8166,"y":0.1889},{"x":0.8247,"y":0.1856},{"x":0.8332,"y":0.1825},{"x":0.8379,"y":0.1788},{"x":0.8435,"y":0.1754},{"x":0.8498,"y":0.1724},{"x":0.8558,"y":0.1695},{"x":0.862,"y":0.1668},{"x":0.8679,"y":0.1641},{"x":0.8741,"y":0.1616},{"x":0.8814,"y":0.1594},{"x":0.8864,"y":0.1569},{"x":0.892,"y":0.1546},{"x":0.8965,"y":0.1522},{"x":0.9015,"y":0.15},{"x":0.906,"y":0.1478},{"x":0.9127,"y":0.1461},{"x":0.9177,"y":0.1441},{"x":0.9226,"y":0.1422},{"x":0.9261,"y":0.1402},{"x":0.9306,"y":0.1384},{"x":0.9353,"y":0.1366},{"x":0.9386,"y":0.1348},{"x":0.9422,"y":0.133},{"x":0.9457,"y":0.1313},{"x":0.9496,"y":0.1297},{"x":0.9534,"y":0.1281},{"x":0.959,"y":0.1268},{"x":0.9649,"y":0.1256},{"x":0.9687,"y":0.1242},{"x":0.9718,"y":0.1227},{"x":0.9748,"y":0.1213},{"x":0.9774,"y":0.1198},{"x":0.981,"y":0.1185},{"x":0.9853,"y":0.1173},{"x":0.9894,"y":0.1162},{"x":0.9925,"y":0.1149},{"x":0.9955,"y":0.1137},{"x":1.0,"y":0.1127}],"Gradient Boosting (HistGBM)":[{"x":0.0,"y":1.0},{"x":0.0819,"y":0.8333},{"x":0.1436,"y":0.7319},{"x":0.2037,"y":0.6918},{"x":0.2595,"y":0.6583},{"x":0.3115,"y":0.6266},{"x":0.3509,"y":0.5869},{"x":0.3852,"y":0.5495},{"x":0.4242,"y":0.527},{"x":0.4592,"y":0.5053},{"x":0.4949,"y":0.4892},{"x":0.5286,"y":0.4754},{"x":0.5598,"y":0.4615},{"x":0.5863,"y":0.445},{"x":0.604,"y":0.4232},{"x":0.6195,"y":0.3984},{"x":0.6353,"y":0.3775},{"x":0.648,"y":0.3596},{"x":0.6603,"y":0.3437},{"x":0.6715,"y":0.3296},{"x":0.6784,"y":0.3151},{"x":0.6879,"y":0.3029},{"x":0.6984,"y":0.2912},{"x":0.7099,"y":0.2796},{"x":0.72,"y":0.2686},{"x":0.728,"y":0.2584},{"x":0.7379,"y":0.2499},{"x":0.7461,"y":0.2417},{"x":0.7545,"y":0.2344},{"x":0.765,"y":0.2287},{"x":0.7717,"y":0.2222},{"x":0.7812,"y":0.2166},{"x":0.79,"y":0.2118},{"x":0.7963,"y":0.2065},{"x":0.8038,"y":0.2013},{"x":0.8112,"y":0.1964},{"x":0.8178,"y":0.1919},{"x":0.8256,"y":0.1878},{"x":0.8321,"y":0.1842},{"x":0.839,"y":0.1806},{"x":0.8444,"y":0.1771},{"x":0.8519,"y":0.1743},{"x":0.8582,"y":0.1712},{"x":0.864,"y":0.168},{"x":0.8694,"y":0.1653},{"x":0.8752,"y":0.1625},{"x":0.8825,"y":0.1603},{"x":0.8881,"y":0.1582},{"x":0.8942,"y":0.1562},{"x":0.8983,"y":0.1539},{"x":0.9017,"y":0.1514},{"x":0.9073,"y":0.1494},{"x":0.9127,"y":0.1474},{"x":0.9166,"y":0.1451},{"x":0.9211,"y":0.1432},{"x":0.9239,"y":0.141},{"x":0.9291,"y":0.1393},{"x":0.9334,"y":0.1375},{"x":0.9373,"y":0.1357},{"x":0.9422,"y":0.134},{"x":0.9468,"y":0.1325},{"x":0.9509,"y":0.1309},{"x":0.9547,"y":0.1293},{"x":0.9597,"y":0.128},{"x":0.9634,"y":0.1266},{"x":0.9683,"y":0.1253},{"x":0.9707,"y":0.1236},{"x":0.9735,"y":0.1219},{"x":0.9776,"y":0.1204},{"x":0.9808,"y":0.1187},{"x":0.9845,"y":0.1171},{"x":0.9877,"y":0.1157},{"x":0.992,"y":0.1146},{"x":0.9963,"y":0.1136},{"x":1.0,"y":0.1127}]},"roc_leak":{"S0_leaked_duration":[{"x":0.0,"y":0.0},{"x":0.0012,"y":0.0645},{"x":0.0024,"y":0.1061},{"x":0.0037,"y":0.1341},{"x":0.005,"y":0.1647},{"x":0.006,"y":0.1977},{"x":0.0073,"y":0.2311},{"x":0.0088,"y":0.2518},{"x":0.0102,"y":0.2725},{"x":0.0114,"y":0.2927},{"x":0.013,"y":0.3139},{"x":0.0149,"y":0.3324},{"x":0.0166,"y":0.3552},{"x":0.0181,"y":0.3714},{"x":0.0198,"y":0.3884},{"x":0.0217,"y":0.4059},{"x":0.0237,"y":0.426},{"x":0.0256,"y":0.4447},{"x":0.0273,"y":0.4628},{"x":0.0292,"y":0.4805},{"x":0.0309,"y":0.501},{"x":0.0328,"y":0.5158},{"x":0.0347,"y":0.5346},{"x":0.0367,"y":0.5469},{"x":0.0389,"y":0.5639},{"x":0.0404,"y":0.5801},{"x":0.0421,"y":0.5954},{"x":0.0438,"y":0.609},{"x":0.0463,"y":0.6215},{"x":0.0484,"y":0.6331},{"x":0.0501,"y":0.6493},{"x":0.0526,"y":0.6624},{"x":0.0547,"y":0.6762},{"x":0.057,"y":0.6887},{"x":0.0598,"y":0.7004},{"x":0.0621,"y":0.712},{"x":0.0644,"y":0.726},{"x":0.0668,"y":0.7364},{"x":0.0693,"y":0.7499},{"x":0.0722,"y":0.7612},{"x":0.0752,"y":0.7715},{"x":0.0784,"y":0.7808},{"x":0.0817,"y":0.7915},{"x":0.0845,"y":0.8019},{"x":0.0882,"y":0.8127},{"x":0.0916,"y":0.8222},{"x":0.0949,"y":0.8321},{"x":0.0983,"y":0.8422},{"x":0.101,"y":0.8508},{"x":0.1049,"y":0.8595},{"x":0.1081,"y":0.8692},{"x":0.1125,"y":0.8797},{"x":0.1171,"y":0.8896},{"x":0.1232,"y":0.8993},{"x":0.1284,"y":0.9075},{"x":0.1339,"y":0.9168},{"x":0.1423,"y":0.9254},{"x":0.1497,"y":0.9334},{"x":0.1577,"y":0.9418},{"x":0.1667,"y":0.9502},{"x":0.178,"y":0.9586},{"x":0.1907,"y":0.9672},{"x":0.211,"y":0.9748},{"x":0.2371,"y":0.981},{"x":0.2772,"y":0.9881},{"x":0.3225,"y":0.9942},{"x":0.3991,"y":0.9972},{"x":0.4873,"y":0.9983},{"x":0.5608,"y":0.9994},{"x":0.6601,"y":0.9998},{"x":0.7401,"y":0.9998},{"x":0.7906,"y":0.9998},{"x":0.8785,"y":0.9998},{"x":0.94,"y":1.0},{"x":1.0,"y":1.0}],"S1_precall_with_macro":[{"x":0.0,"y":0.0},{"x":0.0025,"y":0.0875},{"x":0.0062,"y":0.1388},{"x":0.0099,"y":0.185},{"x":0.0135,"y":0.2244},{"x":0.0175,"y":0.2626},{"x":0.0213,"y":0.2955},{"x":0.0267,"y":0.327},{"x":0.0322,"y":0.3548},{"x":0.039,"y":0.3805},{"x":0.0448,"y":0.407},{"x":0.0516,"y":0.4333},{"x":0.0574,"y":0.4609},{"x":0.0638,"y":0.4885},{"x":0.0703,"y":0.5133},{"x":0.0768,"y":0.54},{"x":0.0839,"y":0.562},{"x":0.0921,"y":0.5837},{"x":0.1014,"y":0.5995},{"x":0.1129,"y":0.6124},{"x":0.1243,"y":0.6256},{"x":0.1357,"y":0.6385},{"x":0.1477,"y":0.6486},{"x":0.161,"y":0.6613},{"x":0.1746,"y":0.6717},{"x":0.1901,"y":0.6808},{"x":0.2041,"y":0.6898},{"x":0.2168,"y":0.6995},{"x":0.2293,"y":0.709},{"x":0.2425,"y":0.7163},{"x":0.2569,"y":0.7241},{"x":0.2706,"y":0.7323},{"x":0.2842,"y":0.74},{"x":0.2977,"y":0.7474},{"x":0.312,"y":0.754},{"x":0.3253,"y":0.762},{"x":0.3394,"y":0.7693},{"x":0.3529,"y":0.778},{"x":0.3659,"y":0.7855},{"x":0.38,"y":0.7926},{"x":0.3963,"y":0.8004},{"x":0.412,"y":0.8066},{"x":0.4267,"y":0.8122},{"x":0.4428,"y":0.8194},{"x":0.4601,"y":0.828},{"x":0.4766,"y":0.836},{"x":0.4922,"y":0.8424},{"x":0.5085,"y":0.8495},{"x":0.5233,"y":0.8571},{"x":0.5393,"y":0.8625},{"x":0.5567,"y":0.8694},{"x":0.5728,"y":0.8754},{"x":0.5864,"y":0.8825},{"x":0.6056,"y":0.8909},{"x":0.6247,"y":0.8974},{"x":0.6422,"y":0.9019},{"x":0.6601,"y":0.9086},{"x":0.6773,"y":0.9144},{"x":0.6962,"y":0.9202},{"x":0.7155,"y":0.9241},{"x":0.7338,"y":0.9299},{"x":0.7516,"y":0.9353},{"x":0.7715,"y":0.9422},{"x":0.7922,"y":0.9487},{"x":0.8137,"y":0.9539},{"x":0.832,"y":0.9606},{"x":0.8525,"y":0.9657},{"x":0.8709,"y":0.9703},{"x":0.8876,"y":0.9733},{"x":0.9042,"y":0.9769},{"x":0.9225,"y":0.9806},{"x":0.9395,"y":0.9836},{"x":0.9573,"y":0.9875},{"x":0.9739,"y":0.992},{"x":1.0,"y":1.0}],"S2_precall_no_macro":[{"x":0.0,"y":0.0},{"x":0.003,"y":0.0707},{"x":0.0064,"y":0.1268},{"x":0.0101,"y":0.1664},{"x":0.0146,"y":0.2003},{"x":0.0195,"y":0.2289},{"x":0.0256,"y":0.2602},{"x":0.0324,"y":0.2863},{"x":0.0393,"y":0.307},{"x":0.0474,"y":0.3249},{"x":0.0559,"y":0.3417},{"x":0.0642,"y":0.3568},{"x":0.0747,"y":0.3703},{"x":0.0849,"y":0.385},{"x":0.0939,"y":0.3999},{"x":0.1046,"y":0.413},{"x":0.1153,"y":0.4275},{"x":0.1271,"y":0.4415},{"x":0.1367,"y":0.4568},{"x":0.1485,"y":0.4719},{"x":0.1591,"y":0.4829},{"x":0.1713,"y":0.4992},{"x":0.1821,"y":0.5115},{"x":0.1928,"y":0.5247},{"x":0.2034,"y":0.5376},{"x":0.2154,"y":0.5516},{"x":0.2262,"y":0.5615},{"x":0.2381,"y":0.574},{"x":0.2498,"y":0.5861},{"x":0.2609,"y":0.5973},{"x":0.271,"y":0.6064},{"x":0.2823,"y":0.6193},{"x":0.294,"y":0.6297},{"x":0.3061,"y":0.64},{"x":0.3175,"y":0.6523},{"x":0.3307,"y":0.6646},{"x":0.3417,"y":0.6745},{"x":0.3533,"y":0.6861},{"x":0.3656,"y":0.6971},{"x":0.3793,"y":0.7096},{"x":0.3909,"y":0.72},{"x":0.4031,"y":0.7321},{"x":0.4153,"y":0.7426},{"x":0.4278,"y":0.753},{"x":0.4407,"y":0.7624},{"x":0.4556,"y":0.7721},{"x":0.4705,"y":0.7827},{"x":0.4845,"y":0.7933},{"x":0.5012,"y":0.8034},{"x":0.5171,"y":0.8125},{"x":0.5345,"y":0.8211},{"x":0.5478,"y":0.8299},{"x":0.565,"y":0.8377},{"x":0.5834,"y":0.845},{"x":0.6012,"y":0.8504},{"x":0.6184,"y":0.8577},{"x":0.6363,"y":0.8651},{"x":0.6543,"y":0.8739},{"x":0.6692,"y":0.8799},{"x":0.6863,"y":0.8873},{"x":0.7028,"y":0.8944},{"x":0.7223,"y":0.9008},{"x":0.7372,"y":0.9073},{"x":0.7578,"y":0.9144},{"x":0.7757,"y":0.9213},{"x":0.7942,"y":0.9299},{"x":0.8121,"y":0.9388},{"x":0.8315,"y":0.9459},{"x":0.8531,"y":0.9534},{"x":0.8727,"y":0.9621},{"x":0.8923,"y":0.9709},{"x":0.9158,"y":0.9778},{"x":0.9409,"y":0.9834},{"x":0.9646,"y":0.9894},{"x":1.0,"y":1.0}]},"calib_s1":{"Logistic Regression":[{"pred":0.0258,"actual":0.0347,"n":4118},{"pred":0.034,"actual":0.0352,"n":4118},{"pred":0.0399,"actual":0.0406,"n":4118},{"pred":0.0458,"actual":0.0466,"n":4117},{"pred":0.0532,"actual":0.0508,"n":4117},{"pred":0.061,"actual":0.0593,"n":4118},{"pred":0.0719,"actual":0.0663,"n":4117},{"pred":0.0955,"actual":0.0872,"n":4118},{"pred":0.1972,"actual":0.213,"n":4117},{"pred":0.5023,"actual":0.493,"n":4118}],"Decision Tree (d=5)":[{"pred":0.0295,"actual":0.0316,"n":5606},{"pred":0.0377,"actual":0.0383,"n":3972},{"pred":0.0471,"actual":0.0464,"n":4615},{"pred":0.059,"actual":0.0646,"n":3759},{"pred":0.0595,"actual":0.0619,"n":3702},{"pred":0.0599,"actual":0.0608,"n":3651},{"pred":0.0615,"actual":0.0542,"n":3780},{"pred":0.0881,"actual":0.089,"n":4182},{"pred":0.2002,"actual":0.212,"n":3816},{"pred":0.5103,"actual":0.4925,"n":4093}],"Random Forest":[{"pred":0.0269,"actual":0.0296,"n":4118},{"pred":0.0348,"actual":0.0345,"n":4118},{"pred":0.0417,"actual":0.0367,"n":4117},{"pred":0.048,"actual":0.0464,"n":4118},{"pred":0.0541,"actual":0.0505,"n":4117},{"pred":0.0606,"actual":0.0593,"n":4118},{"pred":0.0691,"actual":0.0646,"n":4117},{"pred":0.0893,"actual":0.0816,"n":4118},{"pred":0.2124,"actual":0.2145,"n":4117},{"pred":0.4896,"actual":0.509,"n":4118}],"Gradient Boosting (HistGBM)":[{"pred":0.0266,"actual":0.0299,"n":4118},{"pred":0.0346,"actual":0.0325,"n":4119},{"pred":0.0416,"actual":0.0347,"n":4116},{"pred":0.0472,"actual":0.0466,"n":4118},{"pred":0.0534,"actual":0.0513,"n":4117},{"pred":0.0597,"actual":0.0558,"n":4120},{"pred":0.068,"actual":0.0661,"n":4115},{"pred":0.089,"actual":0.0816,"n":4118},{"pred":0.2016,"actual":0.2193,"n":4117},{"pred":0.5079,"actual":0.5087,"n":4118}],"HistGBM + Platt Calib.":[{"pred":0.0272,"actual":0.027,"n":4118},{"pred":0.0346,"actual":0.0369,"n":4118},{"pred":0.0406,"actual":0.0396,"n":4117},{"pred":0.0456,"actual":0.0379,"n":4118},{"pred":0.0514,"actual":0.0534,"n":4117},{"pred":0.0584,"actual":0.0554,"n":4118},{"pred":0.0677,"actual":0.0641,"n":4117},{"pred":0.0886,"actual":0.0852,"n":4118},{"pred":0.2044,"actual":0.2171,"n":4117},{"pred":0.5097,"actual":0.51,"n":4118}]}},"bal":[{"balance_bucket":"Negative (<0 EUR)","n_customers":3766,"share_pct":8.33,"n_yes":210,"conv_pct":5.58,"ci95_low":4.89,"ci95_high":6.36,"median_balance_eur":-230.0},{"balance_bucket":"0-499 EUR","n_customers":19871,"share_pct":43.95,"n_yes":1972,"conv_pct":9.92,"ci95_low":9.52,"ci95_high":10.35,"median_balance_eur":135.0},{"balance_bucket":"500-1,999 EUR","n_customers":13068,"share_pct":28.9,"n_yes":1698,"conv_pct":12.99,"ci95_low":12.43,"ci95_high":13.58,"median_balance_eur":959.0},{"balance_bucket":"2,000-9,999 EUR","n_customers":7677,"share_pct":16.98,"n_yes":1274,"conv_pct":16.6,"ci95_low":15.78,"ci95_high":17.44,"median_balance_eur":3487.0},{"balance_bucket":"10,000+ EUR","n_customers":829,"share_pct":1.83,"n_yes":135,"conv_pct":16.28,"ci95_low":13.93,"ci95_high":18.95,"median_balance_eur":13683.0}],"bal_logit":[{"term":"C(bal_cat, Treatment('0-499 EUR'))[T.Negative (<0 EUR)]","odds_ratio":0.858,"ame_pp":-1.31,"ci95_low_pp":-2.64,"ci95_high_pp":0.02,"p_value":0.053358},{"term":"C(bal_cat, Treatment('0-499 EUR'))[T.500-1,999 EUR]","odds_ratio":1.198,"ame_pp":1.55,"ci95_low_pp":0.9,"ci95_high_pp":2.2,"p_value":3e-06},{"term":"C(bal_cat, Treatment('0-499 EUR'))[T.2,000-9,999 EUR]","odds_ratio":1.488,"ame_pp":3.41,"ci95_low_pp":2.68,"ci95_high_pp":4.15,"p_value":0.0},{"term":"C(bal_cat, Treatment('0-499 EUR'))[T.10,000+ EUR]","odds_ratio":1.298,"ame_pp":2.24,"ci95_low_pp":0.4,"ci95_high_pp":4.07,"p_value":0.016915},{"term":"C(housing, Treatment('no'))[T.yes]","odds_ratio":0.579,"ame_pp":-4.69,"ci95_low_pp":-5.33,"ci95_high_pp":-4.05,"p_value":0.0},{"term":"C(loan, Treatment('no'))[T.yes]","odds_ratio":0.688,"ame_pp":-3.21,"ci95_low_pp":-4.11,"ci95_high_pp":-2.31,"p_value":0.0},{"term":"C(default, Treatment('no'))[T.yes]","odds_ratio":1.014,"ame_pp":0.12,"ci95_low_pp":-2.41,"ci95_high_pp":2.64,"p_value":0.927732}],"p_steps":{"S1":[{"pct":5,"n":2059,"yes":1325,"cap":28.56,"prec":64.35},{"pct":10,"n":4118,"yes":2095,"cap":45.16,"prec":50.87},{"pct":15,"n":6176,"yes":2731,"cap":58.87,"prec":44.22},{"pct":20,"n":8235,"yes":2998,"cap":64.63,"prec":36.41},{"pct":25,"n":10294,"yes":3169,"cap":68.31,"prec":30.78},{"pct":30,"n":12353,"yes":3334,"cap":71.87,"prec":26.99},{"pct":35,"n":14412,"yes":3469,"cap":74.78,"prec":24.07},{"pct":40,"n":16470,"yes":3606,"cap":77.73,"prec":21.89},{"pct":45,"n":18529,"yes":3730,"cap":80.41,"prec":20.13},{"pct":50,"n":20588,"yes":3836,"cap":82.69,"prec":18.63},{"pct":55,"n":22647,"yes":3949,"cap":85.13,"prec":17.44},{"pct":60,"n":24706,"yes":4047,"cap":87.24,"prec":16.38},{"pct":65,"n":26764,"yes":4154,"cap":89.55,"prec":15.52},{"pct":70,"n":28823,"yes":4239,"cap":91.38,"prec":14.71},{"pct":75,"n":30882,"yes":4307,"cap":92.84,"prec":13.95},{"pct":80,"n":32941,"yes":4382,"cap":94.46,"prec":13.3},{"pct":85,"n":35000,"yes":4462,"cap":96.18,"prec":12.75},{"pct":90,"n":37058,"yes":4516,"cap":97.35,"prec":12.19},{"pct":95,"n":39117,"yes":4569,"cap":98.49,"prec":11.68},{"pct":100,"n":41176,"yes":4639,"cap":100.0,"prec":11.27}],"S2":[{"pct":5,"n":2059,"yes":1183,"cap":25.5,"prec":57.46},{"pct":10,"n":4118,"yes":1668,"cap":35.96,"prec":40.51},{"pct":15,"n":6176,"yes":1980,"cap":42.68,"prec":32.06},{"pct":20,"n":8235,"yes":2265,"cap":48.83,"prec":27.5},{"pct":25,"n":10294,"yes":2543,"cap":54.82,"prec":24.7},{"pct":30,"n":12353,"yes":2777,"cap":59.86,"prec":22.48},{"pct":35,"n":14412,"yes":3000,"cap":64.67,"prec":20.82},{"pct":40,"n":16470,"yes":3219,"cap":69.39,"prec":19.54},{"pct":45,"n":18529,"yes":3436,"cap":74.07,"prec":18.54},{"pct":50,"n":20588,"yes":3612,"cap":77.86,"prec":17.54},{"pct":55,"n":22647,"yes":3768,"cap":81.22,"prec":16.64},{"pct":60,"n":24706,"yes":3892,"cap":83.9,"prec":15.75},{"pct":65,"n":26764,"yes":3990,"cap":86.01,"prec":14.91},{"pct":70,"n":28823,"yes":4097,"cap":88.32,"prec":14.21},{"pct":75,"n":30882,"yes":4197,"cap":90.47,"prec":13.59},{"pct":80,"n":32941,"yes":4297,"cap":92.63,"prec":13.04},{"pct":85,"n":35000,"yes":4398,"cap":94.8,"prec":12.57},{"pct":90,"n":37058,"yes":4500,"cap":97.0,"prec":12.14},{"pct":95,"n":39117,"yes":4570,"cap":98.51,"prec":11.68},{"pct":100,"n":41176,"yes":4639,"cap":100.0,"prec":11.27}]},"ab_scen":{"optimal_budget_eur2_eur60":{"S1 (Pre-call + Macro, HistGBM) | EUR 2/60":{"opt_call_pct":85,"opt_n_called":35000,"opt_capture_pct":96.18,"opt_profit_eur":197720.0,"call_all_profit_eur":195988.0,"profit_gain_eur":1732.0,"calls_saved_pct":15},"S1 (Pre-call + Macro, HistGBM) | EUR 4/60":{"opt_call_pct":30,"opt_n_called":12353,"opt_capture_pct":71.87,"opt_profit_eur":150628.0,"call_all_profit_eur":113636.0,"profit_gain_eur":36992.0,"calls_saved_pct":70},"S1 (Pre-call + Macro, HistGBM) | EUR 5/60":{"opt_call_pct":20,"opt_n_called":8235,"opt_capture_pct":64.63,"opt_profit_eur":138705.0,"call_all_profit_eur":72460.0,"profit_gain_eur":66245.0,"calls_saved_pct":80},"S2 (No-Macro Customer Only, HistGBM) | EUR 2/60":{"opt_call_pct":100,"opt_n_called":41176,"opt_capture_pct":100.0,"opt_profit_eur":195988.0,"call_all_profit_eur":195988.0,"profit_gain_eur":0.0,"calls_saved_pct":0},"S2 (No-Macro Customer Only, HistGBM) | EUR 4/60":{"opt_call_pct":55,"opt_n_called":22647,"opt_capture_pct":81.22,"opt_profit_eur":135492.0,"call_all_profit_eur":113636.0,"profit_gain_eur":21856.0,"calls_saved_pct":45},"S2 (No-Macro Customer Only, HistGBM) | EUR 5/60":{"opt_call_pct":50,"opt_n_called":20588,"opt_capture_pct":77.86,"opt_profit_eur":113780.0,"call_all_profit_eur":72460.0,"profit_gain_eur":41320.0,"calls_saved_pct":50}},"experiments":[{"name":"Warm SMS prime before cold call","baseline_pct":5.0,"target_lift_pp":1.5,"n_per_arm_needed":3780,"total_n_needed":7560,"note":"Cold-call baseline (~5%, like 2008 wave); detects +1.5 pp relative 30% lift at 80% power."},{"name":"Targeted pre-call lead pool (overall base)","baseline_pct":11.3,"target_lift_pp":2.0,"n_per_arm_needed":4233,"total_n_needed":8466,"note":"Overall conversion base (11.3%); detects +2.0 pp lift at 80% power (alpha = 0.05)."},{"name":"Prior-failure callback test","baseline_pct":14.2,"target_lift_pp":3.0,"n_per_arm_needed":2308,"total_n_needed":4616,"note":"Leads who previously declined/did not convert (14.2%); tests revised script or rate offer."}]}};
+const fmtNum = n => Number(n).toLocaleString("en-GB");
+const fmtEur = n => "EUR " + Math.round(n).toLocaleString("en-GB");
+const tt = document.getElementById("tooltip");
+function showTip(evt, html) {
+  tt.innerHTML = html; tt.style.display = "block";
+  tt.style.left = Math.min(window.innerWidth - 280, evt.clientX + 12) + "px";
+  tt.style.top = Math.max(10, evt.clientY - 12) + "px";
+}
+function hideTip() { tt.style.display = "none"; }
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+
+// ================= TAB 1 =================
+let activeYr = "All";
+function renderTab1() {
+  document.querySelectorAll("[data-yr]").forEach(b => b.classList.toggle("active", b.dataset.yr === activeYr));
+  document.getElementById("t1Reset").classList.toggle("enabled", activeYr !== "All");
+  document.getElementById("t1Summary").innerHTML = activeYr === "All"
+    ? "Viewing: <strong>All 26 months (May 2008 to Nov 2010)</strong> · 41,176 clean calls · No filter applied"
+    : `Viewing: <strong>${activeYr} regime only</strong> <span class="summary-tag">${activeYr} <button onclick="activeYr='All';renderTab1()">&times;</button></span>`;
+
+  const rows = activeYr === "All" ? DATA.tl : DATA.tl.filter(r => String(r.year) === activeYr);
+  const nCalls = rows.reduce((a,b)=>a+b.n_calls, 0);
+  const nYes = rows.reduce((a,b)=>a+b.n_yes, 0);
+  const conv = nCalls ? (nYes/nCalls*100) : 0;
+  const avgEur = rows.reduce((a,b)=>a+b.euribor3m_mean*b.n_calls, 0) / nCalls;
+  const avgSucc = rows.reduce((a,b)=>a+b.poutcome_succ_pct*b.n_calls, 0) / nCalls;
+
+  document.getElementById("t1Kpis").innerHTML = `
+    <div class="kpi"><div class="k">Total Calls</div><div class="v">${fmtNum(nCalls)}</div><div class="s">${rows.length} month blocks</div></div>
+    <div class="kpi teal"><div class="k">Conversion Rate</div><div class="v">${conv.toFixed(2)}%</div><div class="s">${fmtNum(nYes)} term deposits</div></div>
+    <div class="kpi amber"><div class="k">Weighted Euribor 3m</div><div class="v">${avgEur.toFixed(2)}%</div><div class="s">Range shifts 5.04% to 0.63%</div></div>
+    <div class="kpi coral"><div class="k">Prior-Success Lead Share</div><div class="v">${avgSucc.toFixed(1)}%</div><div class="s">Jumped from 0.1% to 31.5%</div></div>`;
+
+  // Timeline SVG
+  const W=560, H=255, m={t:18, r:40, b:46, l:42}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const maxC = Math.max(...rows.map(r=>r.n_calls))*1.15;
+  const maxP = 70, st = iw/rows.length, bw = st*0.72;
+  const yCol = {2008:"#1b365d", 2009:"#0f766e", 2010:"#d97706"};
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let i=0;i<=4;i++){
+    const v = maxC*i/4, y = m.t+ih-(v/maxC)*ih;
+    s += `<line x1="${m.l}" y1="${y}" x2="${W-m.r}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+    s += `<text x="${m.l-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#64748b">${(v/1000).toFixed(1)}k</text>`;
+  }
+  rows.forEach((r,i)=>{
+    const x = m.l+i*st+(st-bw)/2, h=(r.n_calls/maxC)*ih;
+    s += `<rect x="${x}" y="${m.t+ih-h}" width="${bw}" height="${h}" fill="${yCol[r.year]}" opacity="0.84" rx="1.5" onmousemove="showTip(evt,'<b>${r.year_month}</b><br>Calls: ${fmtNum(r.n_calls)}<br>Conv: ${r.conv_pct}%<br>Euribor: ${r.euribor3m_mean}%<br>Prior success: ${r.poutcome_succ_pct}%')" onmouseleave="hideTip()"/>`;
+    if (rows.length <= 12 || i % 4 === 0 || i === rows.length - 1) {
+      s += `<text x="${x+bw/2}" y="${H-m.b+13}" text-anchor="end" transform="rotate(-28 ${x+bw/2} ${H-m.b+13})" font-size="8.2" fill="#475569">${r.year_month}</text>`;
+    }
+  });
+  const pts = rows.map((r,i)=>`${m.l+i*st+st/2},${m.t+ih-(r.conv_pct/maxP)*ih}`).join(" ");
+  s += `<polyline points="${pts}" fill="none" stroke="#c2410c" stroke-width="2.2"/>`;
+  rows.forEach((r,i)=>{
+    s += `<circle cx="${m.l+i*st+st/2}" cy="${m.t+ih-(r.conv_pct/maxP)*ih}" r="2.8" fill="#c2410c"/>`;
+  });
+  [0,35,70].forEach(p=>{ s += `<text x="${W-m.r+5}" y="${m.t+ih-(p/maxP)*ih+3}" font-size="8.5" fill="#c2410c">${p}%</text>`; });
+  s += `</svg>`;
+  document.getElementById("svgTimeline").innerHTML = s;
+
+  // Macro SVG
+  let ms = `<svg viewBox="0 0 ${W} ${H}">`;
+  const eMax=5.5, sMax=50;
+  [0,2.5,5].forEach(v=>{
+    const y=m.t+ih-(v/eMax)*ih;
+    ms += `<line x1="${m.l}" y1="${y}" x2="${W-m.r}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+    ms += `<text x="${m.l-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#1b365d">${v.toFixed(1)}%</text>`;
+  });
+  const ePts = rows.map((r,i)=>`${m.l+i*st+st/2},${m.t+ih-(r.euribor3m_mean/eMax)*ih}`).join(" ");
+  const pPts = rows.map((r,i)=>`${m.l+i*st+st/2},${m.t+ih-(r.poutcome_succ_pct/sMax)*ih}`).join(" ");
+  ms += `<polyline points="${ePts}" fill="none" stroke="#1b365d" stroke-width="2.4"/>`;
+  ms += `<polyline points="${pPts}" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="5,3"/>`;
+  rows.forEach((r,i)=>{
+    ms += `<circle cx="${m.l+i*st+st/2}" cy="${m.t+ih-(r.euribor3m_mean/eMax)*ih}" r="3.2" fill="#1b365d" onmousemove="showTip(evt,'<b>${r.year_month}</b><br>Euribor 3m: ${r.euribor3m_mean}%<br>Prior success: ${r.poutcome_succ_pct}%')" onmouseleave="hideTip()"/>`;
+    if (rows.length <= 12 || i % 4 === 0 || i === rows.length - 1) {
+      ms += `<text x="${m.l+i*st+st/2}" y="${H-m.b+13}" text-anchor="end" transform="rotate(-28 ${m.l+i*st+st/2} ${H-m.b+13})" font-size="8.2" fill="#475569">${r.year_month}</text>`;
+    }
+  });
+  [0,25,50].forEach(p=>{ ms += `<text x="${W-m.r+5}" y="${m.t+ih-(p/sMax)*ih+3}" font-size="8.5" fill="#0f766e">${p}%</text>`; });
+  ms += `</svg>`;
+  document.getElementById("svgMacro").innerHTML = ms;
+
+  // Tables
+  let yt = `<thead><tr><th>Regime</th><th class="num">Calls</th><th class="num">Conv %</th><th class="num">Euribor</th><th class="num">Prior Succ %</th></tr></thead><tbody>`;
+  DATA.yr.forEach(r => {
+    yt += `<tr class="${String(r.year)===activeYr?'hl':''}"><td><strong>${r.macro_regime}</strong></td><td class="num">${fmtNum(r.n_calls)}</td><td class="num">${r.conv_pct.toFixed(2)}%</td><td class="num">${r.euribor_min}-${r.euribor_max}%</td><td class="num">${r.poutcome_succ_pct.toFixed(1)}%</td></tr>`;
+  });
+  document.getElementById("tblYears").innerHTML = yt + `</tbody>`;
+
+  let ut = `<thead><tr><th>Column</th><th class="num">Unknown</th><th class="num">Share</th><th class="num">Conv (Unk)</th><th class="num">Conv (Known)</th></tr></thead><tbody>`;
+  DATA.unk.filter(r=>r.unknown_count>0).forEach(r => {
+    ut += `<tr><td><code>${r.column}</code></td><td class="num">${fmtNum(r.unknown_count)}</td><td class="num">${r.unknown_pct}%</td><td class="num">${r.conv_if_unknown_pct}%</td><td class="num">${r.conv_if_known_pct}%</td></tr>`;
+  });
+  document.getElementById("tblUnknown").innerHTML = ut + `</tbody>`;
+}
+document.querySelectorAll("[data-yr]").forEach(b=>b.addEventListener("click",()=>{activeYr=b.dataset.yr;renderTab1();}));
+document.getElementById("t1Reset").addEventListener("click",()=>{activeYr="All";renderTab1();});
+
+// ================= TAB 2 =================
+let activeDim = "Job";
+function renderTab2() {
+  document.querySelectorAll("[data-dim]").forEach(b=>b.classList.toggle("active", b.dataset.dim===activeDim));
+  document.getElementById("t2Reset").classList.toggle("enabled", activeDim!=="Job");
+  document.getElementById("t2Summary").innerHTML = `Viewing: <strong>${activeDim}</strong> · Note: Pooled rates reflect both customer traits and the 2008 to 2010 macro regime shift`;
+  document.getElementById("subTitle").textContent = `Subscription Rate by ${activeDim} (95% Wilson CI)`;
+
+  const rows = DATA.sub.filter(r=>r.dimension===activeDim).sort((a,b)=>a.conv_pct-b.conv_pct);
+  const W=540, H=Math.max(210, rows.length*26+40), m={t:14, r:58, b:28, l:132};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const maxV = Math.max(25, ...rows.map(r=>r.ci95_high))*1.12;
+  const px = v => m.l + (v/maxV)*iw;
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  const bh = Math.min(20, ih/rows.length*0.66), step = ih/rows.length;
+  rows.forEach((r,i)=>{
+    const y = m.t + i*step + (step-bh)/2;
+    const col = r.conv_pct >= 15 ? "#0f766e" : (r.conv_pct >= 10 ? "#1b365d" : "#c2410c");
+    s += `<text x="${m.l-7}" y="${y+bh/2+3}" text-anchor="end" font-size="9.2" fill="#334155">${r.category}</text>`;
+    s += `<rect x="${m.l}" y="${y}" width="${Math.max(2,px(r.conv_pct)-m.l)}" height="${bh}" fill="${col}" rx="2.5" onmousemove="showTip(evt,'<b>${r.category}</b><br>Conv: ${r.conv_pct}% [${r.ci95_low}, ${r.ci95_high}]<br>Calls: ${fmtNum(r.n_calls)}')" onmouseleave="hideTip()"/>`;
+    s += `<line x1="${px(r.ci95_low)}" y1="${y+bh/2}" x2="${px(r.ci95_high)}" y2="${y+bh/2}" stroke="#0f172a" stroke-width="1.3"/>`;
+    s += `<text x="${px(r.ci95_high)+5}" y="${y+bh/2+3}" font-size="8.7" font-weight="700" fill="#1e293b">${r.conv_pct.toFixed(1)}%</text>`;
+  });
+  s += `<line x1="${px(11.27)}" y1="${m.t}" x2="${px(11.27)}" y2="${H-m.b}" stroke="#64748b" stroke-dasharray="4,3"/>`;
+  s += `<text x="${px(11.27)}" y="${H-m.b+15}" text-anchor="middle" font-size="8.5" fill="#64748b">Avg 11.3%</text>`;
+  document.getElementById("svgSubgroup").innerHTML = s + `</svg>`;
+
+  // Channel confounding forest SVG
+  const ch = DATA.ch, cW=540, cH=240, cm={t:16, r:75, b:30, l:165};
+  const ciw=cW-cm.l-cm.r, cih=cH-cm.t-cm.b, cx = v => cm.l + ((v+2)/42)*ciw;
+  let cs = `<svg viewBox="0 0 ${cW} ${cH}">`;
+  [0,10,20,30].forEach(v=>{
+    cs += `<line x1="${cx(v)}" y1="${cm.t}" x2="${cx(v)}" y2="${cH-cm.b}" stroke="${v===0?'#cbd5e1':'#e2e8f0'}" stroke-dasharray="3,3"/>`;
+    cs += `<text x="${cx(v)}" y="${cH-cm.b+14}" text-anchor="middle" font-size="8.8" fill="#64748b">${v>0?'+':''}${v} pp</text>`;
+  });
+  const cCols = ["#c2410c","#d97706","#0f766e","#1b365d","#64748b","#0f766e","#c2410c"];
+  const cLbl = ["1. Naive bivariate","2. Year FE","3. Month-Block FE","4. Full + Block FE","5a. 2008 cold only","5b. 2009 only","5c. 2010 only"];
+  ch.forEach((r,i)=>{
+    const y = cm.t + (i+0.5)*(cih/ch.length);
+    cs += `<text x="${cm.l-8}" y="${y+3}" text-anchor="end" font-size="8.8" fill="#334155">${cLbl[i]}</text>`;
+    cs += `<line x1="${cx(r.ame_ci95_low_pp)}" y1="${y}" x2="${cx(r.ame_ci95_high_pp)}" y2="${y}" stroke="${cCols[i]}" stroke-width="2.3"/>`;
+    cs += `<circle cx="${cx(r.ame_pp)}" cy="${y}" r="4.2" fill="${cCols[i]}" onmousemove="showTip(evt,'<b>${r.specification}</b><br>AME: +${r.ame_pp} pp<br>OR: ${r.odds_ratio}')" onmouseleave="hideTip()"/>`;
+    cs += `<text x="${cx(r.ame_ci95_high_pp)+5}" y="${y+3}" font-size="8.5" font-weight="700" fill="#1e293b">+${r.ame_pp.toFixed(1)} pp</text>`;
+  });
+  document.getElementById("svgChannel").innerHTML = cs + `</svg>`;
+
+  // Fatigue SVG
+  const fat = DATA.fat, fm={t:18, r:14, b:40, l:38}, fiw=W-fm.l-fm.r, fih=220-fm.t-fm.b;
+  const fmax=16, fst=fiw/fat.length, fbw=fst*0.36;
+  let fs = `<svg viewBox="0 0 ${W} 220">`;
+  fat.forEach((r,i)=>{
+    const cx0 = fm.l+i*fst+fst/2;
+    const h1 = (r.conv_all_pct/fmax)*fih, h2=(r.conv_2008_pct/fmax)*fih;
+    fs += `<rect x="${cx0-fbw-1}" y="${fm.t+fih-h1}" width="${fbw}" height="${h1}" fill="#1b365d" rx="1.5" onmousemove="showTip(evt,'<b>${r.campaign_bucket}</b><br>All years: ${r.conv_all_pct}%<br>Adj AME vs 1 call: ${r.adj_ame_vs_1call_pp} pp')" onmouseleave="hideTip()"/>`;
+    fs += `<rect x="${cx0+1}" y="${fm.t+fih-h2}" width="${fbw}" height="${h2}" fill="#0f766e" rx="1.5"/>`;
+    fs += `<text x="${cx0-fbw/2-1}" y="${fm.t+fih-h1-3}" text-anchor="middle" font-size="7.6" font-weight="700" fill="#1b365d">${r.conv_all_pct.toFixed(1)}%</text>`;
+    fs += `<text x="${cx0}" y="${220-fm.b+14}" text-anchor="middle" font-size="8.2" fill="#475569">${r.campaign_bucket.replace(" calls","").replace(" call","")}</text>`;
+  });
+  document.getElementById("svgFatigue").innerHTML = fs + `</svg>`;
+
+  // Balance SVG
+  const bal = DATA.bal, bst=fiw/bal.length, bbw=bst*0.62, bmax=21;
+  let bs = `<svg viewBox="0 0 ${W} 220">`;
+  const bCols = ["#c2410c","#64748b","#0f766e","#1b365d","#1b365d"];
+  bal.forEach((r,i)=>{
+    const x = fm.l+i*bst+(bst-bbw)/2, h=(r.conv_pct/bmax)*fih;
+    bs += `<rect x="${x}" y="${fm.t+fih-h}" width="${bbw}" height="${h}" fill="${bCols[i]}" rx="2" onmousemove="showTip(evt,'<b>${r.balance_bucket}</b><br>Conv: ${r.conv_pct}% [${r.ci95_low}, ${r.ci95_high}]<br>n = ${fmtNum(r.n_customers)}')" onmouseleave="hideTip()"/>`;
+    bs += `<text x="${x+bbw/2}" y="${fm.t+fih-h-4}" text-anchor="middle" font-size="8.3" font-weight="700" fill="#1e293b">${r.conv_pct.toFixed(1)}%</text>`;
+    bs += `<text x="${x+bbw/2}" y="${220-fm.b+13}" text-anchor="middle" font-size="7.4" fill="#475569">${r.balance_bucket.replace(" EUR","").replace(" (<0)","<0")}</text>`;
+  });
+  document.getElementById("svgBalance").innerHTML = bs + `</svg>`;
+}
+document.querySelectorAll("[data-dim]").forEach(b=>b.addEventListener("click",()=>{activeDim=b.dataset.dim;renderTab2();}));
+document.getElementById("t2Reset").addEventListener("click",()=>{activeDim="Job";renderTab2();});
+
+// ================= TAB 3 =================
+let activeFs = "S1_precall_with_macro";
+function renderTab3() {
+  document.querySelectorAll("[data-fs]").forEach(b=>b.classList.toggle("active", b.dataset.fs===activeFs));
+  document.getElementById("t3Reset").classList.toggle("enabled", activeFs!=="S1_precall_with_macro");
+  const fsLbl = {S1_precall_with_macro:"S1 Pre-call + Macro (Honest)", S2_precall_no_macro:"S2 Customer-only, NO Macro", S0_leaked_duration:"S0 WITH duration (LEAKED / INVALID)"};
+  document.getElementById("t3Summary").innerHTML = `Viewing feature set: <strong>${fsLbl[activeFs]}</strong>`;
+
+  const rows = DATA.bake.filter(r=>r.feature_set===activeFs).sort((a,b)=>b.roc_auc-a.roc_auc);
+  const best = rows[0];
+  document.getElementById("t3Kpis").innerHTML = `
+    <div class="kpi ${activeFs==='S0_leaked_duration'?'coral':'teal'}"><div class="k">Best ROC-AUC</div><div class="v">${best.roc_auc.toFixed(4)}</div><div class="s">${best.model}</div></div>
+    <div class="kpi"><div class="k">Best PR-AUC</div><div class="v">${best.pr_auc.toFixed(4)}</div><div class="s">Base rate = 11.27%</div></div>
+    <div class="kpi amber"><div class="k">Best F1 (Tuned Th.)</div><div class="v">${best.best_f1.toFixed(3)}</div><div class="s">Threshold = ${best.best_th.toFixed(2)}</div></div>
+    <div class="kpi"><div class="k">Top 20% Capture</div><div class="v">${best.top20_capture_pct.toFixed(1)}%</div><div class="s">${best.top20_lift.toFixed(2)}x lift vs random</div></div>`;
+
+  let bt = `<thead><tr><th>Model</th><th class="num">AUC</th><th class="num">PR-AUC</th><th class="num">Brier</th><th class="num">F1*</th><th class="num">Top 20%</th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    bt += `<tr><td><strong>${r.model}</strong></td><td class="num">${r.roc_auc.toFixed(4)}</td><td class="num">${r.pr_auc.toFixed(4)}</td><td class="num">${r.brier.toFixed(4)}</td><td class="num">${r.best_f1.toFixed(3)}</td><td class="num">${r.top20_capture_pct.toFixed(1)}%</td></tr>`;
+  });
+  document.getElementById("tblBake").innerHTML = bt + `</tbody>`;
+  document.getElementById("leakNote").innerHTML = activeFs === "S0_leaked_duration"
+    ? "<strong>INVALID MODEL:</strong> Duration (call length in seconds) is unknown before dialing. That +0.146 AUC boost is pure post-call leakage."
+    : activeFs === "S1_precall_with_macro"
+      ? "<strong>Honest pre-call + macro:</strong> Strongest in random 5-fold CV (AUC 0.803), but macro features memorize the 2008-09 crisis slope."
+      : "<strong>Macro-free customer model:</strong> Lower random CV (AUC 0.738), yet beats S1 out-of-time in 2010 (0.700 vs 0.669 HistGBM; 0.696 vs 0.593 Logit)!";
+
+  let tt2 = `<thead><tr><th>Split</th><th>Set</th><th>Model</th><th class="num">AUC</th><th class="num">Mean Pred</th><th class="num">Actual</th></tr></thead><tbody>`;
+  DATA.temp.filter(r=>r.split.includes("2010")).forEach(r => {
+    const sh = r.feature_set==="S1_precall_with_macro"?"S1 (+macro)":"S2 (no macro)";
+    tt2 += `<tr class="${r.feature_set==='S2_precall_no_macro'?'hl':''}"><td>2008-09&rarr;2010</td><td>${sh}</td><td>${r.model.replace(" (HistGBM)","")}</td><td class="num">${r.roc_auc.toFixed(3)}</td><td class="num">${r.mean_pred_pct.toFixed(1)}%</td><td class="num">${r.test_conv_pct.toFixed(1)}%</td></tr>`;
+  });
+  document.getElementById("tblTemp").innerHTML = tt2 + `</tbody>`;
+
+  // PR curve SVG (S1)
+  const W=520, H=240, m={t:14, r:16, b:36, l:42}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const px = v=>m.l+v*iw, py=v=>m.t+ih-v*ih;
+  const sCols = {"Gradient Boosting (HistGBM)":"#1b365d","Random Forest":"#0f766e","Logistic Regression":"#d97706","Decision Tree (d=5)":"#c2410c"};
+  let ps = `<svg viewBox="0 0 ${W} ${H}">`;
+  ps += `<line x1="${px(0)}" y1="${py(0.1127)}" x2="${px(1)}" y2="${py(0.1127)}" stroke="#cbd5e1" stroke-dasharray="4,3"/>`;
+  [0,0.5,1].forEach(v=>{
+    ps += `<text x="${m.l-6}" y="${py(v)+3}" text-anchor="end" font-size="9" fill="#64748b">${v.toFixed(1)}</text>`;
+    ps += `<text x="${px(v)}" y="${H-m.b+13}" text-anchor="middle" font-size="9" fill="#64748b">${v.toFixed(1)}</text>`;
+  });
+  Object.keys(DATA.curves.pr_s1).forEach(k=>{
+    const pts = DATA.curves.pr_s1[k].map(p=>`${px(p.x)},${py(p.y)}`).join(" ");
+    ps += `<polyline points="${pts}" fill="none" stroke="${sCols[k]||'#64748b'}" stroke-width="2.1"/>`;
+  });
+  ps += `<text x="${m.l+iw/2}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="#475569">Recall (share of deposits found)</text>`;
+  document.getElementById("svgPrCurve").innerHTML = ps + `</svg>`;
+}
+document.querySelectorAll("[data-fs]").forEach(b=>b.addEventListener("click",()=>{activeFs=b.dataset.fs;renderTab3();}));
+document.getElementById("t3Reset").addEventListener("click",()=>{activeFs="S1_precall_with_macro";renderTab3();});
+
+function updateEstimator() {
+  const c = DATA.lead_coefs;
+  let eta = c.intercept;
+  const yr = document.getElementById("inYear").value;
+  if (yr !== "2008") eta += c.terms[`C(year, Treatment(2008))[T.${yr}]`] || 0;
+  eta += Number(document.getElementById("inContact").value) * (c.terms["is_cellular"] || 0);
+  const po = document.getElementById("inPout").value;
+  if (po !== "nonexistent") eta += c.terms[`C(poutcome, Treatment('nonexistent'))[T.${po}]`] || 0;
+  const ag = document.getElementById("inAge").value;
+  if (ag !== "30-39") eta += c.terms[`C(age_group, Treatment('30-39'))[T.${ag}]`] || 0;
+  const ed = document.getElementById("inEdu").value;
+  if (ed !== "university.degree") eta += c.terms[`C(education, Treatment('university.degree'))[T.${ed}]`] || 0;
+  eta += Number(document.getElementById("inDef").value) * (c.terms["default_unknown"] || 0);
+  eta += Number(document.getElementById("inHouse").value) * (c.terms["housing_yes"] || 0);
+  eta += Math.log(Number(document.getElementById("inCamp").value)) * (c.terms["log_campaign"] || 0);
+  const prob = 1 / (1 + Math.exp(-eta)) * 100;
+  document.getElementById("estProb").textContent = prob.toFixed(1) + "%";
+  document.getElementById("estLabel").textContent = prob >= 25 ? "High-priority warm lead" : (prob >= 10 ? "Mid-priority lead" : "Low-priority cold lead");
+}
+["inYear","inContact","inPout","inAge","inEdu","inDef","inHouse","inCamp"].forEach(id=>document.getElementById(id).addEventListener("change",updateEstimator));
+
+// ================= TAB 4 =================
+let activePm = "S1";
+function renderProfit() {
+  document.querySelectorAll("[data-pm]").forEach(b=>b.classList.toggle("active", b.dataset.pm===activePm));
+  document.getElementById("t4Reset").classList.toggle("enabled", activePm!=="S1");
+  document.getElementById("t4Summary").innerHTML = `Scoring model: <strong>${activePm==="S1"?"S1 Pre-call + Macro (HistGBM)":"S2 No-Macro Customer Only (HistGBM)"}</strong>`;
+
+  const cpc = Number(document.getElementById("slCpc").value);
+  const vpd = Number(document.getElementById("slVpd").value);
+  const pct = Number(document.getElementById("slPct").value);
+  document.getElementById("lblCpc").textContent = "EUR " + cpc.toFixed(2);
+  document.getElementById("lblVpd").textContent = "EUR " + vpd;
+  document.getElementById("lblPct").textContent = pct + "%";
+
+  const steps = DATA.p_steps[activePm].map(s => ({...s, profit: s.yes*vpd - s.n*cpc, cost: s.n*cpc}));
+  const cur = steps.find(s=>s.pct===pct);
+  const opt = steps.reduce((a,b)=>b.profit>a.profit?b:a, steps[0]);
+  const all = steps[steps.length-1];
+
+  document.getElementById("profitOut").innerHTML = `
+    <div class="sim-stat ${cur.profit>=0?'pos':'neg'}"><div class="sk">Profit at ${pct}% Called</div><div class="sv">${fmtEur(cur.profit)}</div><div class="s" style="font-size:0.72rem;color:var(--muted)">${fmtNum(cur.n)} calls · cost ${fmtEur(cur.cost)}</div></div>
+    <div class="sim-stat"><div class="sk">Deposits Captured</div><div class="sv">${fmtNum(cur.yes)} (${cur.cap.toFixed(1)}%)</div><div class="s" style="font-size:0.72rem;color:var(--muted)">Hit rate: ${cur.prec.toFixed(1)}%</div></div>
+    <div class="sim-stat pos"><div class="sk">Optimal Cutoff</div><div class="sv">Top ${opt.pct}%</div><div class="s" style="font-size:0.72rem;color:var(--muted)">Max profit: ${fmtEur(opt.profit)}</div></div>
+    <div class="sim-stat"><div class="sk">Gain vs Call Everyone</div><div class="sv">${opt.profit-all.profit>=0?'+':''}${fmtEur(opt.profit-all.profit)}</div><div class="s" style="font-size:0.72rem;color:var(--muted)">Saves ${100-opt.pct}% of calls</div></div>`;
+
+  // Profit SVG
+  const W=540, H=255, m={t:18, r:18, b:38, l:56}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const minY = Math.min(0, ...steps.map(s=>s.profit))*1.1;
+  const maxY = Math.max(1000, ...steps.map(s=>s.profit))*1.15;
+  const px = p => m.l + (p/100)*iw, py = v => m.t + ih - ((v-minY)/(maxY-minY))*ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let i=0;i<=4;i++){
+    const v = minY + (maxY-minY)*i/4;
+    s += `<line x1="${m.l}" y1="${py(v)}" x2="${W-m.r}" y2="${py(v)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+    s += `<text x="${m.l-6}" y="${py(v)+3}" text-anchor="end" font-size="8.5" fill="#64748b">${Math.round(v/1000)}k</text>`;
+  }
+  s += `<line x1="${m.l}" y1="${py(0)}" x2="${W-m.r}" y2="${py(0)}" stroke="#94a3b8" stroke-width="1"/>`;
+  s += `<polyline points="${steps.map(d=>`${px(d.pct)},${py(d.profit)}`).join(" ")}" fill="none" stroke="#1b365d" stroke-width="2.5"/>`;
+  s += `<circle cx="${px(opt.pct)}" cy="${py(opt.profit)}" r="6" fill="#0f766e" stroke="#fff" stroke-width="1.5"/>`;
+  s += `<circle cx="${px(cur.pct)}" cy="${py(cur.profit)}" r="5" fill="#c2410c" stroke="#fff" stroke-width="1.5"/>`;
+  s += `<text x="${px(opt.pct)}" y="${Math.max(m.t+10,py(opt.profit)-10)}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f766e">Opt ${opt.pct}%</text>`;
+  s += `<text x="${m.l+iw/2}" y="${H-8}" text-anchor="middle" font-size="9.5" fill="#475569">% of Lead List Called (top-down ranked)</text>`;
+  document.getElementById("svgProfitLive").innerHTML = s + `</svg>`;
+  document.getElementById("profitTip").innerHTML = `Break-even hit rate is <strong>${(cpc/vpd*100).toFixed(2)}%</strong> (EUR ${cpc.toFixed(2)} / EUR ${vpd}). Calling anyone scored below that threshold loses money on average.`;
+}
+document.querySelectorAll("[data-pm]").forEach(b=>b.addEventListener("click",()=>{activePm=b.dataset.pm;renderProfit();}));
+["slCpc","slVpd","slPct"].forEach(id=>document.getElementById(id).addEventListener("input",renderProfit));
+document.getElementById("t4Reset").addEventListener("click",()=>{activePm="S1";document.getElementById("slCpc").value=4;document.getElementById("slVpd").value=60;document.getElementById("slPct").value=30;renderProfit();});
+
+function updateAb() {
+  const p0 = Number(document.getElementById("slP0").value) / 100;
+  const lift = Number(document.getElementById("slMde").value) / 100;
+  document.getElementById("lblP0").textContent = (p0*100).toFixed(1) + "%";
+  document.getElementById("lblMde").textContent = "+" + (lift*100).toFixed(1) + " pp";
+  const p1 = Math.min(0.99, p0 + lift);
+  const pbar = 0.5*(p0+p1);
+  const za = 1.959964, zb = 0.841621;
+  const nArm = Math.ceil(Math.pow(za*Math.sqrt(2*pbar*(1-pbar)) + zb*Math.sqrt(p0*(1-p0)+p1*(1-p1)), 2) / Math.pow(p1-p0, 2));
+  document.getElementById("abOut").innerHTML = `
+    <div class="sim-stat"><div class="sk">Required per Arm</div><div class="sv">${fmtNum(nArm)}</div><div class="s" style="font-size:0.72rem;color:var(--muted)">50/50 split</div></div>
+    <div class="sim-stat pos"><div class="sk">Total Experiment Size</div><div class="sv">${fmtNum(nArm*2)}</div><div class="s" style="font-size:0.72rem;color:var(--muted)">80% power, alpha = 0.05</div></div>`;
+  let at = `<thead><tr><th>Example experiment</th><th class="num">Base</th><th class="num">Lift</th><th class="num">n / arm</th><th class="num">Total</th></tr></thead><tbody>`;
+  DATA.ab_scen.experiments.forEach(e=>{
+    at += `<tr><td><strong>${e.name}</strong></td><td class="num">${e.baseline_pct}%</td><td class="num">+${e.target_lift_pp} pp</td><td class="num">${fmtNum(e.n_per_arm_needed)}</td><td class="num">${fmtNum(e.total_n_needed)}</td></tr>`;
+  });
+  document.getElementById("tblAbScen").innerHTML = at + `</tbody>`;
+}
+["slP0","slMde"].forEach(id=>document.getElementById(id).addEventListener("input",updateAb));
+
+renderTab1();
+renderTab2();
+renderTab3();
+updateEstimator();
+renderProfit();
+updateAb();
+</script>
+</body>
+</html>

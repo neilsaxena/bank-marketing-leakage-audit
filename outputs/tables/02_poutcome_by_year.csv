@@ -1,0 +1,10 @@
+year,poutcome,n_calls,n_yes,conv_pct,share_of_year_calls_pct
+2008,failure,699,24,3.43,2.5
+2008,nonexistent,26948,1312,4.87,97.3
+2008,success,35,3,8.57,0.1
+2009,failure,2986,385,12.89,26.1
+2009,nonexistent,7760,1450,18.69,67.9
+2009,success,690,392,56.81,6.0
+2010,failure,567,196,34.57,27.6
+2010,nonexistent,843,378,44.84,41.0
+2010,success,648,499,77.01,31.5

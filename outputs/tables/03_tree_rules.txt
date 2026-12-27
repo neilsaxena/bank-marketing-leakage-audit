@@ -1,0 +1,22 @@
+|--- num__nr.employed <= 5087.65
+|   |--- num__was_prev_contacted <= 0.50
+|   |   |--- cat__contact_telephone <= 0.50
+|   |   |   |--- class: 0
+|   |   |--- cat__contact_telephone >  0.50
+|   |   |   |--- class: 0
+|   |--- num__was_prev_contacted >  0.50
+|   |   |--- cat__day_of_week_mon <= 0.50
+|   |   |   |--- class: 1
+|   |   |--- cat__day_of_week_mon >  0.50
+|   |   |   |--- class: 1
+|--- num__nr.employed >  5087.65
+|   |--- num__cons.conf.idx <= -46.65
+|   |   |--- num__euribor3m <= 1.37
+|   |   |   |--- class: 0
+|   |   |--- num__euribor3m >  1.37
+|   |   |   |--- class: 0
+|   |--- num__cons.conf.idx >  -46.65
+|   |   |--- num__euribor3m <= 3.17
+|   |   |   |--- class: 0
+|   |   |--- num__euribor3m >  3.17
+|   |   |   |--- class: 0

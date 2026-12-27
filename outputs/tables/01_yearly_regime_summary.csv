@@ -1,0 +1,4 @@
+year,macro_regime,n_calls,n_yes,conv_pct,share_calls_pct,share_yes_pct,euribor_min,euribor_max,cellular_pct,prev_contacted_pct,poutcome_succ_pct,avg_campaign,median_duration_s
+2008,2008: High-rate mass cold,27682,1339,4.84,67.2,28.9,3.05,5.04,50.5,0.1,0.1,2.8,171.0
+2009,2009: Rate-cut transition,11436,2227,19.47,27.8,48.0,0.7,1.81,91.8,6.6,6.0,2.13,191.0
+2010,2010: Low-rate warm targeted,2058,1073,52.14,5.0,23.1,0.63,1.05,81.1,35.2,31.5,1.91,244.0

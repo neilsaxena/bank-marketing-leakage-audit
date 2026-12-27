@@ -1,0 +1,25 @@
+term,coef,odds_ratio,ame_pp,ci95_low_pp,ci95_high_pp,p_value
+"C(year, Treatment(2008))[T.2010]",2.3436,10.419,19.13,18.14,20.12,0.0
+"C(poutcome, Treatment('nonexistent'))[T.success]",1.499,4.477,12.23,11.2,13.27,0.0
+"C(year, Treatment(2008))[T.2009]",1.2338,3.434,10.07,9.38,10.77,0.0
+"C(age_group, Treatment('30-39'))[T.60+]",0.8567,2.355,6.99,5.74,8.25,0.0
+"C(education, Treatment('university.degree'))[T.illiterate]",0.7791,2.179,6.36,-3.63,16.35,0.212276
+"C(poutcome, Treatment('nonexistent'))[T.failure]",-0.4667,0.627,-3.81,-4.65,-2.96,0.0
+is_cellular,0.45,1.568,3.67,2.92,4.42,0.0
+default_unknown,-0.3851,0.68,-3.14,-4.05,-2.24,0.0
+"C(education, Treatment('university.degree'))[T.basic.9y]",-0.3695,0.691,-3.02,-3.97,-2.06,0.0
+"C(education, Treatment('university.degree'))[T.basic.4y]",-0.2873,0.75,-2.34,-3.45,-1.24,3e-05
+"C(age_group, Treatment('30-39'))[T.50-59]",0.2309,1.26,1.88,1.02,2.75,2.1e-05
+"C(age_group, Treatment('30-39'))[T.17-29]",0.2162,1.241,1.76,0.94,2.59,2.8e-05
+"C(education, Treatment('university.degree'))[T.basic.6y]",-0.2006,0.818,-1.64,-3.04,-0.24,0.022073
+"C(education, Treatment('university.degree'))[T.high.school]",-0.1897,0.827,-1.55,-2.3,-0.8,5.1e-05
+log_campaign,-0.1663,0.847,-1.36,-1.8,-0.91,0.0
+"C(marital, Treatment('married'))[T.unknown]",0.1664,1.181,1.36,-4.34,7.05,0.640234
+"C(education, Treatment('university.degree'))[T.professional.course]",-0.1343,0.874,-1.1,-2.0,-0.19,0.017793
+"C(marital, Treatment('married'))[T.single]",0.0798,1.083,0.65,-0.04,1.35,0.066638
+"C(marital, Treatment('married'))[T.divorced]",-0.0507,0.951,-0.41,-1.35,0.52,0.387507
+housing_yes,-0.0445,0.956,-0.36,-0.93,0.2,0.206482
+"C(age_group, Treatment('30-39'))[T.40-49]",-0.0433,0.958,-0.35,-1.13,0.43,0.374443
+loan_yes,-0.0389,0.962,-0.32,-1.1,0.46,0.425226
+loan_unknown,-0.0251,0.975,-0.21,-2.06,1.65,0.828786
+"C(education, Treatment('university.degree'))[T.unknown]",-0.0029,0.997,-0.02,-1.39,1.35,0.973467

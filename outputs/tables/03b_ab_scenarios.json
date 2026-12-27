@@ -1,0 +1,84 @@
+{
+  "optimal_budget_eur2_eur60": {
+    "S1 (Pre-call + Macro, HistGBM) | EUR 2/60": {
+      "opt_call_pct": 85,
+      "opt_n_called": 35000,
+      "opt_capture_pct": 96.18,
+      "opt_profit_eur": 197720.0,
+      "call_all_profit_eur": 195988.0,
+      "profit_gain_eur": 1732.0,
+      "calls_saved_pct": 15
+    },
+    "S1 (Pre-call + Macro, HistGBM) | EUR 4/60": {
+      "opt_call_pct": 30,
+      "opt_n_called": 12353,
+      "opt_capture_pct": 71.87,
+      "opt_profit_eur": 150628.0,
+      "call_all_profit_eur": 113636.0,
+      "profit_gain_eur": 36992.0,
+      "calls_saved_pct": 70
+    },
+    "S1 (Pre-call + Macro, HistGBM) | EUR 5/60": {
+      "opt_call_pct": 20,
+      "opt_n_called": 8235,
+      "opt_capture_pct": 64.63,
+      "opt_profit_eur": 138705.0,
+      "call_all_profit_eur": 72460.0,
+      "profit_gain_eur": 66245.0,
+      "calls_saved_pct": 80
+    },
+    "S2 (No-Macro Customer Only, HistGBM) | EUR 2/60": {
+      "opt_call_pct": 100,
+      "opt_n_called": 41176,
+      "opt_capture_pct": 100.0,
+      "opt_profit_eur": 195988.0,
+      "call_all_profit_eur": 195988.0,
+      "profit_gain_eur": 0.0,
+      "calls_saved_pct": 0
+    },
+    "S2 (No-Macro Customer Only, HistGBM) | EUR 4/60": {
+      "opt_call_pct": 55,
+      "opt_n_called": 22647,
+      "opt_capture_pct": 81.22,
+      "opt_profit_eur": 135492.0,
+      "call_all_profit_eur": 113636.0,
+      "profit_gain_eur": 21856.0,
+      "calls_saved_pct": 45
+    },
+    "S2 (No-Macro Customer Only, HistGBM) | EUR 5/60": {
+      "opt_call_pct": 50,
+      "opt_n_called": 20588,
+      "opt_capture_pct": 77.86,
+      "opt_profit_eur": 113780.0,
+      "call_all_profit_eur": 72460.0,
+      "profit_gain_eur": 41320.0,
+      "calls_saved_pct": 50
+    }
+  },
+  "experiments": [
+    {
+      "name": "Warm SMS prime before cold call",
+      "baseline_pct": 5.0,
+      "target_lift_pp": 1.5,
+      "n_per_arm_needed": 3780,
+      "total_n_needed": 7560,
+      "note": "Cold-call baseline (~5%, like 2008 wave); detects +1.5 pp relative 30% lift at 80% power."
+    },
+    {
+      "name": "Targeted pre-call lead pool (overall base)",
+      "baseline_pct": 11.3,
+      "target_lift_pp": 2.0,
+      "n_per_arm_needed": 4233,
+      "total_n_needed": 8466,
+      "note": "Overall conversion base (11.3%); detects +2.0 pp lift at 80% power (alpha = 0.05)."
+    },
+    {
+      "name": "Prior-failure callback test",
+      "baseline_pct": 14.2,
+      "target_lift_pp": 3.0,
+      "n_per_arm_needed": 2308,
+      "total_n_needed": 4616,
+      "note": "Leads who previously declined/did not convert (14.2%); tests revised script or rate offer."
+    }
+  ]
+}

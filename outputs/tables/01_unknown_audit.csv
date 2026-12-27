@@ -1,0 +1,9 @@
+column,unknown_count,unknown_pct,conv_if_unknown_pct,conv_if_known_pct
+job,330,0.8,11.21,11.27
+marital,80,0.19,15.0,11.26
+education,1730,4.2,14.51,11.12
+default,8596,20.88,5.15,12.88
+housing,990,2.4,10.81,11.28
+loan,990,2.4,10.81,11.28
+contact,0,0.0,,11.27
+poutcome,0,0.0,,11.27

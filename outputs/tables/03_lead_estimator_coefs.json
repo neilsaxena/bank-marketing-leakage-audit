@@ -1,0 +1,29 @@
+{
+  "intercept": -2.93573,
+  "terms": {
+    "C(poutcome, Treatment('nonexistent'))[T.failure]": -0.46669,
+    "C(poutcome, Treatment('nonexistent'))[T.success]": 1.49899,
+    "C(age_group, Treatment('30-39'))[T.17-29]": 0.21617,
+    "C(age_group, Treatment('30-39'))[T.40-49]": -0.04333,
+    "C(age_group, Treatment('30-39'))[T.50-59]": 0.23092,
+    "C(age_group, Treatment('30-39'))[T.60+]": 0.85674,
+    "C(education, Treatment('university.degree'))[T.basic.4y]": -0.2873,
+    "C(education, Treatment('university.degree'))[T.basic.6y]": -0.20057,
+    "C(education, Treatment('university.degree'))[T.basic.9y]": -0.36949,
+    "C(education, Treatment('university.degree'))[T.high.school]": -0.18965,
+    "C(education, Treatment('university.degree'))[T.illiterate]": 0.77909,
+    "C(education, Treatment('university.degree'))[T.professional.course]": -0.13431,
+    "C(education, Treatment('university.degree'))[T.unknown]": -0.00285,
+    "C(marital, Treatment('married'))[T.divorced]": -0.0507,
+    "C(marital, Treatment('married'))[T.single]": 0.07977,
+    "C(marital, Treatment('married'))[T.unknown]": 0.16641,
+    "C(year, Treatment(2008))[T.2009]": 1.23381,
+    "C(year, Treatment(2008))[T.2010]": 2.34364,
+    "is_cellular": 0.45002,
+    "log_campaign": -0.16628,
+    "default_unknown": -0.38512,
+    "housing_yes": -0.04451,
+    "loan_yes": -0.03887,
+    "loan_unknown": -0.02512
+  }
+}

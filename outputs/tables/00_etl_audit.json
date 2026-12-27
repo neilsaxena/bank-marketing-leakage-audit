@@ -1,0 +1,21 @@
+{
+  "primary_file": "bank-additional-full.csv",
+  "primary_raw_rows": 41188,
+  "primary_exact_dups_removed": 12,
+  "primary_clean_rows": 41176,
+  "primary_yes_count": 4639,
+  "primary_no_count": 36537,
+  "primary_conv_pct": 11.27,
+  "n_month_blocks": 26,
+  "date_span": "2008-05 to 2010-11",
+  "zero_duration_rows": 4,
+  "never_prev_contacted_pct": 96.32,
+  "default_unknown_count": 8596,
+  "default_unknown_pct": 20.88,
+  "companion_file": "bank-full.csv",
+  "companion_rows": 45211,
+  "companion_dups": 0,
+  "companion_yes_count": 5289,
+  "companion_conv_pct": 11.7,
+  "companion_unknown_contact_count": 13020
+}

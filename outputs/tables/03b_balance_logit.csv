@@ -1,0 +1,8 @@
+term,odds_ratio,ame_pp,ci95_low_pp,ci95_high_pp,p_value
+"C(bal_cat, Treatment('0-499 EUR'))[T.Negative (<0 EUR)]",0.858,-1.31,-2.64,0.02,0.053358
+"C(bal_cat, Treatment('0-499 EUR'))[T.500-1,999 EUR]",1.198,1.55,0.9,2.2,3e-06
+"C(bal_cat, Treatment('0-499 EUR'))[T.2,000-9,999 EUR]",1.488,3.41,2.68,4.15,0.0
+"C(bal_cat, Treatment('0-499 EUR'))[T.10,000+ EUR]",1.298,2.24,0.4,4.07,0.016915
+"C(housing, Treatment('no'))[T.yes]",0.579,-4.69,-5.33,-4.05,0.0
+"C(loan, Treatment('no'))[T.yes]",0.688,-3.21,-4.11,-2.31,0.0
+"C(default, Treatment('no'))[T.yes]",1.014,0.12,-2.41,2.64,0.927732

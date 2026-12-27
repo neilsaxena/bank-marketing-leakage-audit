@@ -1,0 +1,72 @@
+dimension,category,n_calls,share_calls_pct,n_yes,conv_pct,ci95_low,ci95_high
+Year,2008,27682,67.23,1339,4.84,4.59,5.1
+Year,2009,11436,27.77,2227,19.47,18.76,20.21
+Year,2010,2058,5.0,1073,52.14,49.98,54.29
+Age group,17-29,5667,13.76,922,16.27,15.33,17.25
+Age group,30-39,16933,41.12,1715,10.13,9.68,10.59
+Age group,40-49,10523,25.56,833,7.92,7.42,8.45
+Age group,50-59,6861,16.66,697,10.16,9.47,10.9
+Age group,60+,1192,2.89,472,39.6,36.86,42.4
+Job,admin.,10419,25.3,1351,12.97,12.34,13.63
+Job,blue-collar,9253,22.47,638,6.9,6.4,7.43
+Job,entrepreneur,1456,3.54,124,8.52,7.19,10.06
+Job,housemaid,1060,2.57,106,10.0,8.34,11.95
+Job,management,2924,7.1,328,11.22,10.12,12.41
+Job,retired,1718,4.17,434,25.26,23.26,27.37
+Job,self-employed,1421,3.45,149,10.49,9.0,12.19
+Job,services,3967,9.63,323,8.14,7.33,9.03
+Job,student,875,2.13,275,31.43,28.44,34.58
+Job,technician,6739,16.37,730,10.83,10.11,11.6
+Job,unemployed,1014,2.46,144,14.2,12.19,16.48
+Job,unknown,330,0.8,37,11.21,8.24,15.07
+Education,basic.4y,4176,10.14,428,10.25,9.37,11.21
+Education,basic.6y,2291,5.56,188,8.21,7.15,9.4
+Education,basic.9y,6045,14.68,473,7.82,7.17,8.53
+Education,high.school,9512,23.1,1031,10.84,10.23,11.48
+Education,illiterate,18,0.04,4,22.22,9.0,45.21
+Education,professional.course,5240,12.73,595,11.35,10.52,12.24
+Education,university.degree,12164,29.54,1669,13.72,13.12,14.34
+Education,unknown,1730,4.2,251,14.51,12.93,16.25
+Marital status,divorced,4611,11.2,476,10.32,9.48,11.23
+Marital status,married,24921,60.52,2531,10.16,9.79,10.54
+Marital status,single,11564,28.08,1620,14.01,13.39,14.65
+Marital status,unknown,80,0.19,12,15.0,8.79,24.41
+Credit default,no,32577,79.12,4196,12.88,12.52,13.25
+Credit default,unknown,8596,20.88,443,5.15,4.71,5.64
+Credit default,yes,3,0.01,0,0.0,0.0,56.15
+Housing loan,no,18615,45.21,2025,10.88,10.44,11.33
+Housing loan,unknown,990,2.4,107,10.81,9.02,12.9
+Housing loan,yes,21571,52.39,2507,11.62,11.2,12.06
+Personal loan,no,33938,82.42,3849,11.34,11.01,11.68
+Personal loan,unknown,990,2.4,107,10.81,9.02,12.9
+Personal loan,yes,6248,15.17,683,10.93,10.18,11.73
+Contact channel,cellular,26135,63.47,3852,14.74,14.31,15.17
+Contact channel,telephone,15041,36.53,787,5.23,4.89,5.6
+Previous outcome,failure,4252,10.33,605,14.23,13.21,15.31
+Previous outcome,nonexistent,35551,86.34,3140,8.83,8.54,9.13
+Previous outcome,success,1373,3.33,894,65.11,62.55,67.59
+Days since prev. contact,0-7 days,1177,2.86,774,65.76,63.0,68.42
+Days since prev. contact,15+ days,62,0.15,36,58.06,45.67,69.52
+Days since prev. contact,8-14 days,276,0.67,157,56.88,50.99,62.59
+Days since prev. contact,Never contacted,39661,96.32,3672,9.26,8.98,9.55
+Calls this campaign,1 call,17634,42.83,2299,13.04,12.55,13.54
+Calls this campaign,10+ calls,1094,2.66,39,3.56,2.62,4.84
+Calls this campaign,2 calls,10568,25.67,1211,11.46,10.87,12.08
+Calls this campaign,3 calls,5340,12.97,574,10.75,9.95,11.61
+Calls this campaign,4-5 calls,4249,10.32,369,8.68,7.87,9.57
+Calls this campaign,6-9 calls,2291,5.56,147,6.42,5.48,7.49
+Day of week,fri,7826,19.01,846,10.81,10.14,11.52
+Day of week,mon,8512,20.67,847,9.95,9.33,10.6
+Day of week,thu,8618,20.93,1044,12.11,11.44,12.82
+Day of week,tue,8086,19.64,953,11.79,11.1,12.51
+Day of week,wed,8134,19.75,949,11.67,10.99,12.38
+Month,apr,2631,6.39,539,20.49,18.99,22.07
+Month,aug,6176,15.0,655,10.61,9.86,11.4
+Month,dec,182,0.44,89,48.9,41.74,56.11
+Month,jul,7169,17.41,648,9.04,8.4,9.72
+Month,jun,5318,12.92,559,10.51,9.72,11.36
+Month,mar,546,1.33,276,50.55,46.37,54.72
+Month,may,13767,33.43,886,6.44,6.04,6.86
+Month,nov,4100,9.96,416,10.15,9.26,11.11
+Month,oct,717,1.74,315,43.93,40.34,47.59
+Month,sep,570,1.38,256,44.91,40.88,49.02
